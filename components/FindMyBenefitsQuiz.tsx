@@ -691,6 +691,19 @@ export function FindMyBenefitsQuiz() {
     }
   }, []);
 
+  // Keep <html lang> in step with the quiz language. Without this, screen
+  // readers apply English pronunciation to Spanish text and browsers never
+  // offer to translate the page. Keyed on `lang`, so it covers both the
+  // localStorage restore above and the changeLang click path.
+  // The cleanup matters: the rest of the site is English-only, so leaving
+  // lang="es" behind on navigation would mislabel every other page.
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    return () => {
+      document.documentElement.lang = "en";
+    };
+  }, [lang]);
+
   function changeLang(next: Lang) {
     setLang(next);
     try {
