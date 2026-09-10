@@ -5,8 +5,10 @@
  * style objects only (no Tailwind), and the default font stack (fetching a
  * custom font here would make the build a network dependency).
  *
- * Type is sized so the headline stays legible at the ~300px width an
- * iMessage bubble gives the card.
+ * That default font ships a Regular face only — satori does not synthesize
+ * bold, so `fontWeight` is silently ignored here. Hierarchy has to come from
+ * size and color instead. Type is sized so the headline stays legible at the
+ * ~300px width an iMessage bubble gives the card.
  */
 export function ShareCard({
   headline,
@@ -44,7 +46,6 @@ export function ShareCard({
           style={{
             marginLeft: 26,
             fontSize: 46,
-            fontWeight: 600,
             color: "#dbeafe",
           }}
         >
@@ -66,7 +67,6 @@ export function ShareCard({
         <div
           style={{
             fontSize: 88,
-            fontWeight: 700,
             color: "#ffffff",
             lineHeight: 1.12,
             letterSpacing: "-0.02em",
