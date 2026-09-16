@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import { PrintSummary, type PrintBenefit } from "@/components/PrintSummary";
 import { TelText } from "@/components/TelText";
 import { BENEFIT_DETAILS } from "@/data/benefitDetails";
 import { BENEFIT_DETAILS_ES } from "@/data/benefitDetailsEs";
+import { trackQuizEvent, type QuizStep } from "@/lib/analytics";
 
 type AgeAnswer = "under-18" | "18-29" | "30-64" | "65-plus";
 type IncomeAnswer = "under-20k" | "20k-40k" | "40k-70k" | "over-70k";
@@ -37,6 +38,12 @@ type ResultCard = {
 };
 
 const QUESTION_COUNT = 4;
+
+/**
+ * Analytics step names, indexed by stepIndex. These describe the user's
+ * POSITION in the quiz, never their answer — see lib/analytics.ts.
+ */
+const STEP_NAMES: readonly QuizStep[] = ["1-age", "2-situation", "3-need", "4-income"];
 
 // ── Option arrays (values are programmatic; labels are English source) ────────
 
@@ -704,7 +711,15 @@ export function FindMyBenefitsQuiz() {
     };
   }, [lang]);
 
+  // Fires once per session. Without this guard, a user who goes Back and then
+  // forward again would re-fire quiz_started, inflating the funnel denominator
+  // and making every drop-off percentage wrong.
+  const hasStartedRef = useRef(false);
+
   function changeLang(next: Lang) {
+    if (next !== lang) {
+      trackQuizEvent("quiz_language_switched", { language: next });
+    }
     setLang(next);
     try {
       localStorage.setItem("medi-lang", next);
@@ -741,11 +756,32 @@ export function FindMyBenefitsQuiz() {
   }
 
   function goNext() {
+    // Fire only past this guard, so clicks on a disabled Next never count.
     if (!canGoNext()) return;
+
+    const completedStep = STEP_NAMES[stepIndex];
+    if (completedStep) {
+      if (!hasStartedRef.current) {
+        hasStartedRef.current = true;
+        trackQuizEvent("quiz_started");
+      }
+      trackQuizEvent("quiz_step_completed", { step: completedStep });
+
+      // Completing the last question is what reaching the results means.
+      // Without this you cannot tell "dropped off at Q4" from "finished".
+      if (stepIndex === QUESTION_COUNT - 1) {
+        trackQuizEvent("quiz_completed");
+      }
+    }
+
     setStepIndex((current) => Math.min(current + 1, QUESTION_COUNT));
   }
 
   function goBack() {
+    const leavingStep = stepIndex > 0 ? STEP_NAMES[stepIndex] : undefined;
+    if (leavingStep) {
+      trackQuizEvent("quiz_back", { step: leavingStep });
+    }
     setStepIndex((current) => Math.max(current - 1, 0));
   }
 
