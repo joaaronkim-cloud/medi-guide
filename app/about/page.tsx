@@ -184,7 +184,7 @@ export default function AboutPage() {
         <section className="mt-8 rounded-[1.75rem] border border-brand-100 bg-brand-50 p-5 sm:p-6">
           <p className="text-lg font-bold text-ink">Ready to find your coverage options?</p>
           <p className="mt-2 text-base leading-7 text-slate-700">
-            Answer three quick questions and see which California programs may fit your situation.
+            Answer four quick questions and see which California programs may fit your situation.
           </p>
           <div className="mt-4">
             <Link

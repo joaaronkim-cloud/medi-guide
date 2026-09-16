@@ -260,7 +260,7 @@ export default function HiddenBenefitsPage() {
         <section className="mt-6 rounded-[2rem] border border-white/70 bg-white/92 p-6 shadow-card sm:p-10">
           <h2 className="text-2xl font-bold tracking-tight text-ink">Not sure where to start?</h2>
           <p className="mt-3 text-lg leading-8 text-slate-700">
-            Answer three quick questions to see which California coverage paths may fit your situation.
+            Answer four quick questions to see which California coverage paths may fit your situation.
           </p>
           <div className="mt-5 flex flex-wrap gap-4">
             <Link
