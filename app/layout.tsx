@@ -12,9 +12,22 @@ const inter = Inter({
   display: "swap",
 });
 
+/**
+ * Absolute origin for OG image URLs. Required — without a metadataBase Next
+ * emits relative image URLs and every scraper fails.
+ *
+ * Production always resolves to the real domain. Preview deploys resolve to
+ * their own origin instead, because a preview that advertised
+ * mediguide.health/opengraph-image would point scrapers at the production
+ * image and make the card impossible to check before merging.
+ */
+const siteOrigin =
+  process.env.VERCEL_ENV === "production" || !process.env.VERCEL_URL
+    ? "https://mediguide.health"
+    : `https://${process.env.VERCEL_URL}`;
+
 export const metadata: Metadata = {
-  // Required: without this Next emits relative OG image URLs and scrapers fail.
-  metadataBase: new URL("https://mediguide.health"),
+  metadataBase: new URL(siteOrigin),
   title: "MediGuide.health",
   description: "A simple California healthcare benefits guide for Medi-Cal, Medicare, and related options.",
   // Deliberately no openGraph/twitter title, description, or url here: those
