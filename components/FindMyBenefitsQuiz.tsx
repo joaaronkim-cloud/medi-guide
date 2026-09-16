@@ -711,10 +711,13 @@ export function FindMyBenefitsQuiz() {
     };
   }, [lang]);
 
-  // Fires once per session. Without this guard, a user who goes Back and then
-  // forward again would re-fire quiz_started, inflating the funnel denominator
-  // and making every drop-off percentage wrong.
+  // Funnel bookkeeping. Every quiz event is counted at most once per attempt:
+  // the Back button lets a user re-cross the same step as often as they like,
+  // and counting those repeats would push the completion rate above 100% of
+  // quiz_started. resetQuiz clears both, so "Start over" is a genuine new
+  // attempt with its own quiz_started.
   const hasStartedRef = useRef(false);
+  const firedStepsRef = useRef<Set<QuizStep>>(new Set());
 
   function changeLang(next: Lang) {
     if (next !== lang) {
@@ -760,7 +763,9 @@ export function FindMyBenefitsQuiz() {
     if (!canGoNext()) return;
 
     const completedStep = STEP_NAMES[stepIndex];
-    if (completedStep) {
+    if (completedStep && !firedStepsRef.current.has(completedStep)) {
+      firedStepsRef.current.add(completedStep);
+
       if (!hasStartedRef.current) {
         hasStartedRef.current = true;
         trackQuizEvent("quiz_started");
@@ -778,6 +783,9 @@ export function FindMyBenefitsQuiz() {
   }
 
   function goBack() {
+    // STEP_NAMES only covers the four question steps, so leaving the results
+    // screen deliberately emits nothing — quiz_back exists to show confusion
+    // between questions, and results is not a question.
     const leavingStep = stepIndex > 0 ? STEP_NAMES[stepIndex] : undefined;
     if (leavingStep) {
       trackQuizEvent("quiz_back", { step: leavingStep });
@@ -792,6 +800,11 @@ export function FindMyBenefitsQuiz() {
     setIncome(null);
     setOpenDetail(null);
     setStepIndex(0);
+    // Starting over is a new attempt, so it gets its own quiz_started and may
+    // count its steps again. Without this the replay would report a completion
+    // with no matching start.
+    hasStartedRef.current = false;
+    firedStepsRef.current.clear();
   }
 
   const printBenefits: PrintBenefit[] = isResultsStep
