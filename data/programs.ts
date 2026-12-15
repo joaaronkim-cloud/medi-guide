@@ -30,7 +30,7 @@ export const PROGRAMS = {
   "medi-cal": {
     name: "Medi-Cal for adults",
     who: `Adults 19 to 64. One person can make up to ${one(F.mcAdultMonthly.value)} a month before taxes. A family of four can make up to ${four(F.mcAdultMonthly.value)}.`,
-    gives: "Doctor visits, hospital care, medicine, mental health care, dental and glasses, for free or very little.",
+    gives: "Doctor visits, the hospital, medicine and talk therapy. It also covers your teeth and glasses. Most of it is free.",
     next: "Apply at BenefitsCal.com or call your county. You can apply any day of the year.",
     ...CALFRESH_LINE, web: BENEFITSCAL, facts: ["mcAdultMonthly"],
   },
@@ -219,7 +219,7 @@ export const PROGRAMS = {
   "regional-center": {
     name: "Regional centers",
     who: "Children and adults with a developmental disability, such as autism, cerebral palsy or Down syndrome.",
-    gives: "A caseworker, and help with therapy, daily living and family support.",
+    gives: "One person who helps you plan. They can set up therapy, help at home and breaks for your family.",
     next: "Look up the regional center for your county. Call and ask for an \"intake\" visit. That is the first meeting.",
     web: ["Find your regional center", F.regionalCenters.sourceUrl], facts: ["regionalCenters"],
   },

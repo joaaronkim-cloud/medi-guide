@@ -66,10 +66,10 @@ export default async function PrintDocPage({ params }: Props) {
           <div className="grid gap-4 sm:grid-cols-2 print:grid-cols-2">{[0, 1, 2, 3].map((i) => <Card key={i} d={d} />)}</div>
         </>
       ) : d.big ? (
-        <article className="border border-line bg-white p-8 text-center text-[20pt] leading-snug text-black print:border-0 print:p-0">
-          <h1 className="text-[34pt] sm:text-[46pt]">{d.title}</h1>
+        <article className="border border-line bg-white p-8 text-center text-[18pt] leading-snug text-black print:border-0 print:p-0">
+          <h1 className="text-[34pt] sm:text-[38pt]">{d.title}</h1>
           <p className="mx-auto mt-3 text-[24pt] font-semibold">{d.lead}</p>
-          <Qr value={SITE + d.qr} label={d.qrText} className="mx-auto mt-4 w-full max-w-[3.9in]" />
+          <Qr value={SITE + d.qr} label={d.qrText} className="mx-auto mt-4 w-full max-w-[3.1in]" />
           <p className="mx-auto mt-2 font-semibold">{d.qrText}</p>
           <div className="mx-auto mt-3 inline-block text-left">{d.blocks.map((b, i) => <Block key={i} b={b} />)}</div>
           <p className="mx-auto mt-5 text-[10pt]">{d.foot}</p>

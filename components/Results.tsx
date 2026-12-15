@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode, RefObject } from "react";
+import { useLayoutEffect, type ReactNode, type RefObject } from "react";
 import { getCounty, type County } from "@/data/counties";
 import { FACTS, money } from "@/data/facts";
 import { LOCAL_HELP } from "@/data/localHelp";
@@ -14,6 +14,7 @@ import { telHref } from "@/lib/phone";
 import { headline } from "@/lib/planText";
 import { ActionBar } from "./ActionBar";
 import { PrintPlan } from "./PrintPlan";
+import { TelText } from "./TelText";
 
 type Props = {
   answers: Answers; reopened: boolean; lang: Lang; site?: PartnerSite; smsEnabled: boolean;
@@ -74,6 +75,8 @@ function Card({ r, n, county, size, lang }: { r: Result; n: number; county: Coun
 
 export function Results({ answers, reopened, lang, site, smsEnabled, headingRef, langButton, onChange, onRestart }: Props) {
   const t = QUIZ_TEXT[lang].r;
+  // Show the page that was held back while a saved plan loaded. See HoldForPlan.
+  useLayoutEffect(() => { delete document.documentElement.dataset.plan; }, []);
   const county = getCounty(answers.county)!;
   const plan = buildPlan(answers);
   const url = planUrl(window.location.origin, answers, lang, site?.slug);
@@ -104,7 +107,7 @@ export function Results({ answers, reopened, lang, site, smsEnabled, headingRef,
               <a className="link" href={FACTS.partB2027.sourceUrl} rel="noopener">{FACTS.partB2027.sourceName}</a></p>
           </details>
         ) : <p className="mt-3">{t.noDollars}</p>}
-        {reopened ? <p className="mt-3">{t.immigrationNote} <Link className="link" href="/by-situation#immigration">/by-situation</Link></p> : null}
+        {reopened ? <p className="mt-3">{t.immigrationNote} <Link className="link" href="/by-situation#immigration">{t.immigrationLink}</Link></p> : null}
 
         <ActionBar plan={plan} answers={answers} county={county} lang={lang} url={url} siteSlug={site?.slug} smsEnabled={smsEnabled} showImmigrationNote={immigration} />
 
@@ -114,7 +117,7 @@ export function Results({ answers, reopened, lang, site, smsEnabled, headingRef,
 
         <div className="mt-10 space-y-4">
           <p className="font-semibold">{t.renew}</p>
-          <p>{t.crisis} <a className="link" href="tel:988">9-8-8</a></p>
+          <p><TelText text={t.crisis} /></p>
           <p className="text-base text-muted">{t.disclaimer}</p>
           <div className="flex flex-wrap gap-3 pt-2">
             <button type="button" className="btn-quiet" onClick={onChange}>{t.change}</button>

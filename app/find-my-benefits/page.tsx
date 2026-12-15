@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HoldForPlan } from "@/components/HoldForPlan";
 import { Quiz } from "@/components/Quiz";
 import { smsReady } from "@/lib/sms";
 
@@ -8,5 +9,10 @@ export const metadata: Metadata = {
 };
 
 export default function FindMyBenefitsPage() {
-  return <Quiz smsEnabled={smsReady()} />;
+  return (
+    <>
+      <HoldForPlan />
+      <Quiz smsEnabled={smsReady()} />
+    </>
+  );
 }

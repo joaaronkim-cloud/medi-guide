@@ -20,7 +20,8 @@ export function GlobalFooter() {
     <footer className="border-t border-line bg-sand print:hidden">
       <div className="mx-auto max-w-5xl px-5 py-10 sm:px-8">
         <p>
-          <Link href="/find-my-benefits?lang=es" lang="es" className="btn-quiet">Español: revise sus beneficios</Link>
+          {/* A full page load, so the quiz reads ?lang=es even when it is already open. */}
+          <a href="/find-my-benefits?lang=es" lang="es" className="btn-quiet">Español: revise sus beneficios</a>
         </p>
         <nav aria-label="Footer" className="mt-8">
           <ul className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">

@@ -8,9 +8,10 @@ import { QUIZ_TEXT } from "@/data/quizText";
 import { AGES, HAVES, MAX_HOUSEHOLD, MAX_INCOME, readPlanHash, SITUATIONS, type AgeBand, type Answers, type Have, type Lang, type Situation } from "@/lib/answers";
 import { trackQuizEvent, type QuizStep } from "@/lib/analytics";
 
-const Results = dynamic(() => import("./Results").then((m) => m.Results), {
+const loadResults = () => import("./Results");
+const Results = dynamic(() => loadResults().then((m) => m.Results), {
   ssr: false,
-  loading: () => <p className="py-10 text-xl" role="status">…</p>,
+  loading: () => <p className="min-h-[150vh] py-10 text-center text-xl" role="status">…</p>,
 });
 
 const STEPS: QuizStep[] = ["1-county", "2-age", "3-household", "4-income", "5-have", "6-situation", "7-immigration"];
@@ -65,6 +66,7 @@ export function Quiz({ site, smsEnabled }: { site?: PartnerSite; smsEnabled: boo
       try { stored = localStorage.getItem(LANG_KEY); } catch { /* private mode */ }
       const pick = saved?.lang ?? asked ?? stored;
       setLang(pick === "es" ? "es" : "en");
+      if (saved) void loadResults(); else delete document.documentElement.dataset.plan;
       if (saved) { setDraft(toDraft(saved.answers)); setDone({ answers: saved.answers, reopened: true }); }
     };
     load();
@@ -91,6 +93,7 @@ export function Quiz({ site, smsEnabled }: { site?: PartnerSite; smsEnabled: boo
   }, []);
 
   useEffect(() => {
+    if (step === STEPS.length - 2) void loadResults(); // ready before the last tap
     if (!moved.current) return;
     window.scrollTo(0, 0);
     heading.current?.focus({ preventScroll: true });

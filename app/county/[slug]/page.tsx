@@ -60,7 +60,7 @@ export default async function CountyPage({ params }: Props) {
         </p>
         <p className="mt-3 print:hidden"><Link href="/find-my-benefits" className="btn-primary">Check my benefits first</Link></p>
       </div>
-      {c.slug === "sacramento" ? <Photo id="sacramento" className="mt-8 aspect-[16/9] print:hidden" sizes="(max-width: 768px) 100vw, 700px" /> : null}
+      {c.slug === "sacramento" ? <Photo priority id="sacramento" className="mt-8 aspect-[16/9] print:hidden" sizes="(max-width: 768px) 100vw, 700px" /> : null}
 
       {local ? (
         <>
@@ -86,7 +86,7 @@ export default async function CountyPage({ params }: Props) {
 
       <Section id="other-help" title="Other free help">
         <Bullets items={[
-          <>Covered California helpers: call <Phone n={F.ccPhone.value} /> or <Out href="https://www.coveredca.com/support/contact-us/find-help-near-you/">search for one near you</Out>.</>,
+          <>Covered California helpers: call <Phone n={F.ccPhone.value} /> or <Out href="https://www.coveredca.com/get-help/find-an-enroller">search for one near you</Out>.</>,
           local
             ? <>Medicare questions: {local.hicap.name}, {local.hicap.address}. <Phone n={local.hicap.phone!} />. {local.hicap.note}</>
             : <>Medicare questions: call HICAP at <Phone n={F.hicapPhone.value} />. They connect you to the office for your county.</>,

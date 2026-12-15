@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HoldForPlan } from "@/components/HoldForPlan";
 import { Quiz } from "@/components/Quiz";
 import { getPartner } from "@/data/partners";
 import { smsReady } from "@/lib/sms";
@@ -13,5 +14,10 @@ export const metadata: Metadata = {
 export default async function StartPage({ searchParams }: { searchParams: Promise<{ site?: string | string[] }> }) {
   const { site } = await searchParams;
   const slug = Array.isArray(site) ? site[0] : site;
-  return <Quiz site={getPartner(slug)} smsEnabled={smsReady()} />;
+  return (
+    <>
+      <HoldForPlan />
+      <Quiz site={getPartner(slug)} smsEnabled={smsReady()} />
+    </>
+  );
 }

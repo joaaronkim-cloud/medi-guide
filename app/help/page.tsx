@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 const FAQ: [q: string, a: string][] = [
   ["Does it cost money to apply?", "No. Applying for Medi-Cal, CalFresh, WIC, CalWORKs and the Medicare Savings Program is free. If someone asks you to pay for the form, stop and call your county."],
   ["How long does Medi-Cal take?", `The county has up to ${F.mcDecisionDays.value} days to decide. It can take up to 90 days if the county has to decide if you have a disability.`],
-  ["What if I need care before I hear back?", "Ask a hospital or clinic for \"presumptive eligibility.\" That means short-term Medi-Cal that covers you while your full application is checked."],
+  ["What if I need care before I hear back?", "Ask a hospital or clinic for \"presumptive eligibility.\" That means short-term Medi-Cal. It covers you while the county checks your form."],
   ["I was turned down. Is that final?", `No. The notice tells you how to ask for a hearing. You have ${F.mcHearingDays.value} days from the date on it. Free legal help is at ${F.hcaPhone.value}.`],
   ["Can I apply if I have no address or ID?", "Yes. You can apply for CalFresh with no address and no photo ID. Tell the county how you want to get your mail."],
   ["Can I get CalFresh if I get SSI or Social Security?", "Yes. You can have them at the same time in California."],

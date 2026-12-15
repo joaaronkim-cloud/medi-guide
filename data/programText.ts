@@ -7,6 +7,7 @@
  */
 import { FACTS as F, formatDate, money, type FactKey } from "./facts";
 import type { County } from "./counties";
+import { LOCAL_HELP } from "./localHelp";
 import type { Lang } from "@/lib/answers";
 import type { ProgramId, ReasonId, Result } from "@/lib/eligibility";
 
@@ -56,6 +57,8 @@ export function cardText(r: Result, county: County, lang: Lang): CardText {
   const callCounty = t(`${county.name} County`, `Condado de ${county.name}`);
   const basics = bringBasics[lang];
   const limit = r.limit;
+  const ihssPhone = LOCAL_HELP[county.slug]?.ihssPhone ?? cPhone;
+  const onMediCal = r.reasons.includes("has-medi-cal");
 
   const table: Record<ProgramId, () => CardText> = {
     calfresh: () => ({
@@ -176,8 +179,8 @@ export function cardText(r: Result, county: County, lang: Lang): CardText {
       name: t("IHSS: paid help at home", "IHSS: ayuda pagada en casa"),
       gives: t("IHSS pays someone to help you at home with things like bathing, cooking and cleaning. It can be a family member.", "IHSS le paga a alguien para ayudarle en casa con cosas como bañarse, cocinar y limpiar. Puede ser un familiar."),
       next: t(`Call ${callCounty} and say "I want to apply for IHSS." A social worker will visit to see what help you need.`, `Llame al ${callCounty} y diga "Quiero solicitar IHSS". Un trabajador social le visitará para ver qué ayuda necesita.`),
-      short: t(`IHSS help at home: call ${cPhone} and ask for IHSS`, `IHSS, ayuda en casa: llame al ${cPhone} y pida IHSS`),
-      phone: cPhone, phoneLabel: county.agency,
+      short: t(`IHSS help at home: call ${ihssPhone} and ask for IHSS`, `IHSS, ayuda en casa: llame al ${ihssPhone} y pida IHSS`),
+      phone: ihssPhone, phoneLabel: county.agency,
       bring: es ? ["Una lista de las tareas difíciles para usted", "El nombre y teléfono de su doctor"] : ["A list of daily tasks that are hard for you", "Your doctor's name and phone number"],
       notes: [t("You need Medi-Cal to get IHSS. You can ask for both at once.", "Necesita Medi-Cal para recibir IHSS. Puede pedir los dos a la vez.")],
       source: "ihss",
@@ -235,7 +238,9 @@ export function cardText(r: Result, county: County, lang: Lang): CardText {
       gives: t(
         `Free rides to medical visits. Dental care. An eye exam and glasses every ${F.mcVision.value} months. Mental health care.`,
         `Viajes gratis a citas médicas. Dentista. Examen de la vista y lentes cada ${F.mcVision.value} meses. Salud mental.`),
-      next: t("Call the member number on the back of your health plan card. Ask for a ride to your next visit as soon as you book it.", "Llame al número en la parte de atrás de su tarjeta del plan. Pida el viaje en cuanto haga su cita."),
+      next: onMediCal
+        ? t("Call the member number on your health plan card. Ask for a ride to your next visit as soon as you book it.", "Llame al número de miembros en su tarjeta del plan. Pida el viaje en cuanto haga su cita.")
+        : t("Get Medi-Cal first. When your health plan card comes, call the member number on it and ask about rides, dental and glasses.", "Primero obtenga Medi-Cal. Cuando llegue su tarjeta del plan, llame al número de miembros y pregunte por viajes, dentista y lentes."),
       short: t("Medi-Cal extras: call the number on your plan card for free rides, dental and glasses", "Extras de Medi-Cal: llame al número de su tarjeta para viajes, dentista y lentes"),
       phone: F.mcRideHelp.value, phoneLabel: t("Medi-Cal Dental, and help if you cannot get a ride", "Medi-Cal Dental, y ayuda si no consigue viaje"),
       more: { label: t("See what people miss", "Vea lo que la gente no aprovecha (en inglés)"), href: "/hidden-benefits" },
@@ -281,7 +286,7 @@ export function reasonText(id: ReasonId, r: Result, size: number, lang: Lang): s
   switch (id) {
     case "income-under": return r.limit
       ? t(`Your income is under the ${m(r.limit)} a month limit for ${people}.`, `Sus ingresos están por debajo del límite de ${m(r.limit)} al mes para ${people}.`)
-      : t("Your income is low enough to check.", "Sus ingresos son lo bastante bajos para revisarlo.");
+      : t("Your income looks low enough.", "Sus ingresos parecen lo bastante bajos.");
     case "income-unsure": return r.limit
       ? t(`You may fit if your household makes ${m(r.limit)} a month or less.`, `Puede calificar si su hogar gana ${m(r.limit)} al mes o menos.`)
       : t("You were not sure about income. It is worth asking.", "No estaba seguro de sus ingresos. Vale la pena preguntar.");

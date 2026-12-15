@@ -7,18 +7,20 @@ import { bringBasics, cardText, deadlineText } from "@/data/programText";
 import { QUIZ_TEXT } from "@/data/quizText";
 import type { Lang } from "@/lib/answers";
 import type { Plan } from "@/lib/eligibility";
-import { headline } from "@/lib/planText";
+import { headline, shareable } from "@/lib/planText";
 import { Qr } from "./Qr";
 
 const MAX_ITEMS = 6;
 
-export function PrintPlan({ plan, county, lang, url, site }: { plan: Plan; county: County; lang: Lang; url: string; site?: PartnerSite }) {
+export function PrintPlan({ plan: full, county, lang, url, site }: { plan: Plan; county: County; lang: Lang; url: string; site?: PartnerSite }) {
+  // Paper gets left on tables. See shareable() for what is left out and why.
+  const plan = { ...full, results: shareable(full) };
   const t = QUIZ_TEXT[lang].r;
   const office = LOCAL_HELP[county.slug]?.offices[0];
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date());
   const extra = plan.results.length - MAX_ITEMS;
   return (
-    <div className="hidden text-[11.5pt] leading-snug text-black print:block">
+    <div className="hidden text-[12pt] leading-snug text-black print:block">
       <div className="flex items-start justify-between gap-6 border-b-2 border-black pb-2">
         <div>
           <p className="font-serif text-[20pt] font-semibold leading-tight">{t.printTitle}</p>

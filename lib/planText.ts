@@ -16,16 +16,22 @@ export function headline(plan: Plan, lang: Lang): string {
   return es ? `Encontramos ${n} ${n === 1 ? "cosa" : "cosas"} que vale la pena revisar.` : `We found ${n} ${n === 1 ? "thing" : "things"} worth checking.`;
 }
 
+/**
+ * The cards that may go in a text, an email or on paper. The immigration card
+ * only shows when someone answered that question, so it would give the answer away.
+ */
+export const shareable = (plan: Plan) => plan.results.filter((r) => r.id !== "immigration");
+
 export function smsBody(plan: Plan, county: County, lang: Lang, url: string): string {
   const es = lang === "es";
-  const steps = plan.results.slice(0, 3).map((r, i) => `${i + 1}. ${cardText(r, county, lang).short}`);
+  const steps = shareable(plan).slice(0, 3).map((r, i) => `${i + 1}. ${cardText(r, county, lang).short}`);
   return [es ? "Mi plan de MediGuide:" : "My MediGuide plan:", ...steps, es ? `Plan completo: ${url}` : `Full plan: ${url}`].join("\n");
 }
 
 export function emailBody(plan: Plan, county: County, lang: Lang, url: string): string {
   const es = lang === "es";
-  const parts = [headline(plan, lang), ""];
-  plan.results.forEach((r, i) => {
+  const parts = [headline({ ...plan, results: shareable(plan) }, lang), ""];
+  shareable(plan).forEach((r, i) => {
     const c = cardText(r, county, lang);
     const d = deadlineText(r, lang);
     parts.push(`${i + 1}. ${c.name}${d ? ` (${d})` : ""}`, `   ${c.next}`);

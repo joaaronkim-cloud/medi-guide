@@ -28,7 +28,7 @@ export function GlobalNav() {
           {NAV.map((i) => (
             <Link key={i.href} href={i.href} aria-current={current(i.href)} className="nav-link">{i.label}</Link>
           ))}
-          <Link href="/find-my-benefits" aria-current={current("/find-my-benefits")} className="btn-primary ml-2 !min-h-11 !py-2">Check my benefits</Link>
+          <Link href="/find-my-benefits" aria-current={current("/find-my-benefits")} className="btn-primary ml-2 !min-h-11 whitespace-nowrap !px-4 !py-2 !text-base">Check my benefits</Link>
         </nav>
         <button
           type="button" aria-expanded={open} aria-controls="mobile-nav"
