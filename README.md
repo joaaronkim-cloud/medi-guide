@@ -1,6 +1,6 @@
-# Medi-Guide
+# MediGuide.health
 
-Production-ready starter website for helping people in California understand healthcare benefits such as Medi-Cal, Medicare, and Covered California.
+A free, independent California benefits checker. Seven questions, no account, and answers stay in the browser.
 
 ## Tech stack
 
@@ -37,42 +37,17 @@ npm run dev
 5. Output setting: leave default for Next.js.
 6. Deploy.
 
-## Project structure
+## Where things are
 
-```text
-.
-├── app
-│   ├── eligibility
-│   │   └── page.tsx
-│   ├── globals.css
-│   ├── layout.tsx
-│   └── page.tsx
-├── components
-│   ├── EligibilityTool.tsx
-│   ├── LanguageToggle.tsx
-│   ├── ProgramCard.tsx
-│   └── SiteFooter.tsx
-├── data
-│   ├── content.ts
-│   ├── programs.ts
-│   └── questions.ts
-├── next.config.ts
-├── package.json
-├── postcss.config.js
-├── tailwind.config.ts
-├── tsconfig.json
-└── README.md
+- `data/facts.ts`: every number, with its source and check date. Change numbers here only.
+- `data/programs.ts`, `data/programText.ts`, `data/quizText.ts`: the words.
+- `data/counties.ts`, `data/localHelp.ts`: county offices and clinics.
+- `lib/eligibility.ts`: turns answers into a plan. Tests are in `tests/`.
+
+## Check your work
+
+```bash
+npm run check
 ```
 
-## Where to integrate real data later
-
-- Replace mock eligibility rules in `data/programs.ts` with reviewed policy logic.
-- Replace placeholder apply links in `data/programs.ts` with official program URLs.
-- Move translated placeholder content in `data/content.ts` and `data/questions.ts` to reviewed copy.
-- Connect a CMS, policy feed, or versioned content source once legal and program review is complete.
-
-## Notes
-
-- No backend is required for this starter.
-- The current matching logic is intentionally conservative and clearly marked as non-official.
-- The Spanish experience is a placeholder preview and should be reviewed before production use.
+That runs lint, types, tests and a build. See `TODO-FOR-AARON.md` for upkeep and optional settings.
