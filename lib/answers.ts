@@ -19,7 +19,7 @@ export type Have = (typeof HAVES)[number];
 
 /** Append only, same reason. */
 export const SITUATIONS = [
-  "pregnant", "kids-under-5", "kids-5-13", "disability", "no-housing", "lost-coverage", "veteran",
+  "pregnant", "kids-under-5", "kids-5-13", "disability", "no-housing", "lost-coverage", "veteran", "kids-14-18",
 ] as const;
 export type Situation = (typeof SITUATIONS)[number];
 

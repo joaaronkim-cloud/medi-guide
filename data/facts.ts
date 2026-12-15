@@ -90,6 +90,13 @@ const S = {
   safe: ["https://www.sos.ca.gov/registries/safe-home", "California Secretary of State"],
   va: ["https://www.va.gov/health-care/how-to-apply/", "U.S. Department of Veterans Affairs"],
   calvet: ["https://www.calvet.ca.gov/", "California Department of Veterans Affairs"],
+  ccTribal: ["https://www.coveredca.com/enrollment/eligibility/american-indians-alaska-natives", "Covered California"],
+  ffy: ["https://www.dhcs.ca.gov/wp-content/uploads/2025/10/c14-41E.pdf", "California Department of Health Care Services"],
+  newborn: ["https://www.dhcs.ca.gov/wp-content/uploads/2025/10/c11-33.pdf", "California Department of Health Care Services"],
+  myMediCal: ["https://www.dhcs.ca.gov/wp-content/uploads/2026/09/myMediCal-4.pdf", "California Department of Health Care Services, My Medi-Cal guide"],
+  under26: ["https://www.healthcare.gov/young-adults/children-under-26/", "HealthCare.gov"],
+  cobra: ["https://www.healthcare.gov/unemployed/cobra-coverage/", "HealthCare.gov"],
+  regional: ["https://www.dds.ca.gov/rc/", "California Department of Developmental Services"],
   counties: ["https://www.cdss.ca.gov/county-offices", "California Department of Social Services"],
 } as const;
 
@@ -125,6 +132,12 @@ export const FACTS = {
   mcRideHelp: fact("Medi-Cal", "Phone help if you have trouble getting a ride, and for Medi-Cal Dental", "1-800-322-6384", "phone", "rides", "search"),
   mcHpeDays: fact("Medi-Cal", "Temporary Medi-Cal from a hospital (presumptive eligibility)", 60, "days at most", "hpe", "search"),
   mcHelpline: fact("Medi-Cal", "Medi-Cal help line", "1-800-541-5555", "phone", "kwm"),
+
+  mcPostpartum: fact("Medi-Cal", "Medi-Cal after a pregnancy ends", 12, "months", "myMediCal", "search"),
+  mcNewborn: fact("Medi-Cal", "Newborn coverage when the mother has Medi-Cal at birth", 12, "months, no new application", "newborn", "search"),
+  mcFosterAge: fact("Medi-Cal", "Former foster youth can keep Medi-Cal until this age, at any income", 26, "years old", "ffy", "search"),
+  sudPhone: fact("Medi-Cal", "Medi-Cal drug and alcohol treatment line", "1-800-879-2772", "phone", "myMediCal", "search"),
+  regionalCenters: fact("In-home care", "Regional centers for people with developmental disabilities", null, "", "regional"),
 
   // Medi-Cal 2027 ---------------------------------------------------------------
   wrIncome: fact("Medi-Cal changes in 2027", "Monthly earnings that meet the work rule", 580, "dollars a month before taxes", "kwm"),
@@ -172,6 +185,10 @@ export const FACTS = {
   ccPhone: fact("Covered California", "Covered California phone", "1-800-300-1506", "phone", "ccaLpi"),
   ccSpanishPhone: fact("Covered California", "Covered California phone in Spanish", "1-800-300-0213", "phone", "ccaLpi"),
   ccSepDays: fact("Covered California", "Time to sign up after you lose other coverage", 60, "days", "ccaHelp", "search"),
+
+  ccTribal: fact("Covered California", "Members of federally recognized tribes can enroll any time of year", null, "", "ccTribal", "search"),
+  parentPlanAge: fact("Covered California", "You can usually stay on a parent's plan until this age", 26, "years old", "under26"),
+  cobra: fact("Covered California", "COBRA compared with a marketplace plan", null, "", "cobra"),
 
   // Medicare --------------------------------------------------------------------
   partB2026: fact("Medicare", "Part B monthly premium in 2026", 202.9, "dollars a month", "cms"),

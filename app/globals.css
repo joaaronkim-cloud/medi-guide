@@ -2,100 +2,44 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  color-scheme: light;
-  --bg-soft: #f4f7f5;
-  --bg-surface: #f8fbfa;
-  --ink-deep: #243341;
-  --surface-warm: #fffdf9;
-}
-
-html {
-  scroll-behavior: smooth;
-  overflow-x: hidden;
-}
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background:
-    radial-gradient(circle at top, rgba(215, 236, 230, 0.58), transparent 30%),
-    linear-gradient(180deg, var(--bg-soft) 0%, var(--bg-surface) 55%, var(--surface-warm) 100%);
-  color: var(--ink-deep);
-  font-family: var(--font-inter, "Inter", "Segoe UI", Helvetica, Arial, sans-serif);
-  line-height: 1.5;
-  text-rendering: optimizeLegibility;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-*,
-*::before,
-*::after {
-  border-color: rgb(226 232 240);
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-button,
-input,
-select {
-  font: inherit;
-}
-
-img,
-svg {
-  max-width: 100%;
-}
-
-summary::-webkit-details-marker {
-  display: none;
-}
-
 @layer base {
-  h1,
-  h2,
-  h3 {
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-  }
-
-  p,
-  li {
-    max-width: 75ch;
-  }
+  html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-paper font-sans text-lg leading-relaxed text-ink; }
+  h1, h2, h3 { @apply font-serif font-semibold leading-tight text-ink; text-wrap: balance; }
+  p, li { max-width: 68ch; }
+  *, *::before, *::after { @apply border-line; }
+  summary { cursor: pointer; }
 }
 
-.focus-ring {
-  @apply focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 focus-visible:ring-offset-2;
+@layer components {
+  .focus-ring { @apply rounded focus:outline-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-teal; }
+  .link { @apply focus-ring font-medium text-teal underline decoration-1 underline-offset-4 hover:decoration-2; }
+  .nav-link { @apply focus-ring flex min-h-11 items-center px-3 text-[1.05rem] font-medium hover:underline underline-offset-4 aria-[current=page]:text-teal aria-[current=page]:underline; }
+  .btn { @apply focus-ring inline-flex min-h-12 items-center justify-center rounded px-5 py-2.5 text-center text-lg font-semibold leading-snug; }
+  .btn-primary { @apply btn bg-teal text-white hover:bg-teal-dark disabled:bg-muted; }
+  .btn-quiet { @apply btn border border-teal bg-white text-teal hover:bg-teal-soft; }
+  .list { @apply list-disc space-y-2 pl-6 marker:text-teal; }
+  .steps { @apply list-decimal space-y-3 pl-6 marker:font-semibold marker:text-teal; }
+  .sheet { @apply rounded border border-line bg-white p-5 sm:p-7; }
+  /* The "Do this next" slip, torn off along the dashed edge. */
+  .slip { @apply -mx-5 -mb-5 mt-5 rounded-b border-t-2 border-dashed border-teal bg-teal-soft p-5 sm:-mx-7 sm:-mb-7 sm:p-7; }
+  /* Dated notices, like a paper taped to the front desk. */
+  .notice { @apply border-l-4 border-poppy bg-poppy-soft px-4 py-3; }
+  .due { @apply inline-block rounded-sm bg-poppy px-2.5 py-1 text-base font-semibold leading-snug text-white; }
+  .field { @apply focus-ring min-h-14 w-full rounded border-2 border-muted bg-white px-4 text-xl; }
+  .choice { @apply flex min-h-14 cursor-pointer items-center gap-4 rounded border-2 border-line bg-white px-4 py-3 text-lg hover:border-teal has-[:checked]:border-teal has-[:checked]:bg-teal-soft has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-teal; }
+  .choice input { @apply h-6 w-6 shrink-0 accent-teal outline-none; }
+  table.plain { @apply w-full border-collapse text-left text-lg; }
+  table.plain th, table.plain td { @apply border-b border-line py-3 pr-4 align-top; }
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   PRINT STYLES
-   The dedicated <PrintSummary> component handles all print layout
-   with self-contained inline styles. These rules only handle the
-   page geometry and hide the site chrome (nav, footer, etc.).
-   ═══════════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
 @media print {
-  @page {
-    margin: 1cm 1.25cm;
-    size: letter portrait;
-  }
-
-  /* Hide the site shell — PrintSummary provides its own header/footer */
-  header,
-  footer {
-    display: none !important;
-  }
-
-  /* Let Next.js root wrapper flow as block rather than flex */
-  body > div {
-    display: block !important;
-    min-height: 0 !important;
-  }
+  @page { size: letter portrait; margin: 0.6in; }
+  html, body { background: #fff !important; color: #000 !important; }
+  .screen-only { display: none !important; }
+  a { color: #000 !important; text-decoration: none !important; }
 }

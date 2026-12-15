@@ -1,284 +1,131 @@
+import Image from "next/image";
 import Link from "next/link";
+import { Banners, type Notice } from "@/components/Banners";
+import { Photo } from "@/components/Photo";
+import { Out } from "@/components/ui";
+import { FACTS as F, formatDate, money } from "@/data/facts";
+import { PARTNERS } from "@/data/partners";
+import type { PhotoId } from "@/data/photos";
+import { IMPACT, QUOTES } from "@/data/socialProof";
+import { SITE } from "@/lib/site";
 
-const audienceCards = [
-  {
-    title: "I'm a parent",
-    description: "Find out what your kids are covered for — checkups, dental, vision, and more.",
-    href: "/by-age/kids-teens",
-  },
-  {
-    title: "I'm between jobs",
-    description: "See your options when work changed and you're figuring out what comes next.",
-    href: "/adults",
-  },
-  {
-    title: "I'm turning 65",
-    description: "Get a plain-English starting point for Medicare, prescriptions, and what to do first.",
-    href: "/seniors",
-  },
-  {
-    title: "My situation is complicated",
-    description: "Pregnancy, disability, immigration, housing, or something else — we cover these too.",
-    href: "/special-status",
-  },
-] as const;
+/** Rebuilt once a day so dated notices come down on time. */
+export const revalidate = 86400;
 
-const howItWorksSteps = [
+const NOTICES: Notice[] = [
   {
-    title: "Answer 4 quick questions",
-    description: "Your age, your situation, what you need help with, and your income range.",
+    id: "open-enrollment-2027", until: F.ccEnd.value, date: `By ${formatDate(F.ccEnd.value)}`,
+    text: "Sign up for a 2027 health plan through Covered California.", href: "/help#covered-california", link: "How to sign up",
   },
   {
-    title: "See what fits you",
-    description: "We'll show the California programs that are most likely to help.",
+    id: "medi-cal-2027", until: F.wrHoldHarmless.value, date: `From ${formatDate(F.wrStartNew.value)}`,
+    text: "Medi-Cal has a new work rule for some adults.", href: "/medi-cal-2027", link: "See if it affects you",
   },
-  {
-    title: "Get a simple action plan",
-    description: "Walk away knowing your next step — a clear, simple action instead of a pile of government links.",
-  },
-] as const;
+];
 
-const faqItems = [
-  {
-    question: "Do I need to make an account to use MediGuide?",
-    answer:
-      "No. MediGuide is completely free to use with no account required. The quiz on the Find My Benefits page takes about 2 minutes and nothing you enter is saved or stored.",
-  },
-  {
-    question: "Will this tell me if I qualify for Medi-Cal or Covered California?",
-    answer:
-      "Yes. We help you quickly see which California coverage paths may fit, then point you to the next action to take.",
-  },
-  {
-    question: "What if I'm undocumented or my family has mixed immigration status?",
-    answer:
-      "California covers children under 19 and pregnant people regardless of immigration status. Adults have fewer options, but they do exist. We walk you through what's available without judgment.",
-  },
-  {
-    question: "I already have a problem right now. Can this still help me?",
-    answer:
-      "Yes. MediGuide is meant to be action-first. We aim to show what to do next, where to apply, and what programs to ask about.",
-  },
-  {
-    question: "Is this official government advice?",
-    answer:
-      "No — MediGuide is an independent guide, not a government site. We use official sources to explain programs in plain English, but we're not making decisions for you. Think of us as a knowledgeable friend who helps you figure out where to start.",
-  },
-] as const;
+const SITUATIONS: { photo: PhotoId; title: string; text: string; href: string }[] = [
+  { photo: "baby", title: "I'm pregnant or have a new baby", text: "Care for a full year after birth, and food for both of you.", href: "/by-situation#pregnant" },
+  { photo: "mail", title: "I lost a job", text: `You have ${F.ccSepDays.value} days to act on health coverage.`, href: "/by-situation#job-loss" },
+  { photo: "senior", title: "I'm turning 65", text: "When to sign up, and how to pay less for Medicare.", href: "/by-age/seniors" },
+  { photo: "bus", title: "I don't have stable housing", text: "You can get help without an address.", href: "/by-situation#homelessness" },
+  { photo: "family", title: "My family has mixed immigration status", text: "What children can get, and what changed in 2026.", href: "/by-situation#immigration" },
+  { photo: "care", title: "I take care of someone", text: "The state may pay for hours of care at home, even by family.", href: "/hidden-benefits#ihss" },
+];
 
-const homeQuickLinks = [
-  { label: "Who It's For", href: "#who-its-for" },
-  { label: "How It Works", href: "#how-it-works" },
-  { label: "FAQ", href: "#faq" },
-] as const;
+const MISSED: { name: string; value: string; text: string; href: string; source: string }[] = [
+  { name: "Medicare Savings Program", value: `${money(F.partB2027.value)} a month`, text: "The state pays your 2027 Medicare Part B premium if your income is low enough.", href: "/hidden-benefits#medicare-savings", source: F.partB2027.sourceUrl },
+  { name: "CalFresh", value: `up to ${money(F.cfMax.value[0])} a month`, text: `That is the most for one person. A family of four can get up to ${money(F.cfMax.value[3])} for food.`, href: "/hidden-benefits#calfresh", source: F.cfMax.sourceUrl },
+  { name: "SSI", value: `up to ${money(F.ssiSingle.value)} a month`, text: "Cash in 2027 for people 65 or older, or with a disability, who have very little. California adds more.", href: "/by-situation#disability", source: F.ssiSingle.sourceUrl },
+  { name: "Rides to the doctor", value: "free with Medi-Cal", text: "Your health plan can send a ride when you have no other way to get to a visit.", href: "/hidden-benefits#nemt", source: F.mcRides.sourceUrl },
+];
+
+/** Set in next.config.ts when public/images/aaron.jpg exists. */
+const hasPortrait = process.env.HAS_PORTRAIT === "yes";
 
 export default function HomePage() {
+  const now = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date());
+  const partners = PARTNERS.filter((p) => p.showAsPartner);
+  const siteLd = {
+    "@context": "https://schema.org", "@type": "WebSite", name: "MediGuide.health", url: SITE, inLanguage: ["en", "es"],
+    description: "Free California benefits checker. An independent, student-built project. Not affiliated with MediGuide International or any government agency.",
+  };
   return (
-    <div className="bg-[radial-gradient(circle_at_top,_rgba(214,236,255,0.65),_transparent_36%),linear-gradient(180deg,_#f9fcff_0%,_#f5f9f7_46%,_#fbf7ef_100%)]">
-      <main className="mx-auto max-w-6xl px-6 py-8 sm:px-8 sm:py-12">
-        <section className="mb-8 rounded-[1.5rem] border border-white/70 bg-white/85 p-4 shadow-card">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-brand-700">On this page</p>
-              <p className="mt-1 text-base text-slate-600">
-                Use these quick links if you want the fastest path through the homepage.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              {homeQuickLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  className="focus-ring rounded-full border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand-100 hover:text-ink"
-                >
-                  {link.label}
-                </a>
-              ))}
-            </div>
+    <main id="main" className="mx-auto w-full max-w-5xl px-5 pb-20 sm:px-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteLd) }} />
+
+      <section className="pb-10 pt-10 sm:pt-16">
+        <h1 className="max-w-[24ch] text-[2.1rem] leading-[1.12] sm:text-[3.4rem]">
+          Many Californians are missing benefits worth hundreds of dollars a month.
+        </h1>
+        <p className="mt-5 text-xl sm:text-2xl">Find yours in about 3 minutes. Free and private, in English or Spanish.</p>
+        <p className="mt-7"><Link href="/find-my-benefits" className="btn-primary w-full !text-xl sm:w-auto sm:px-10">Check my benefits</Link></p>
+        <p className="mt-4"><Link href="/partners" className="link inline-flex min-h-11 items-center">Helping someone else? Start here</Link></p>
+      </section>
+
+      <Banners notices={NOTICES.filter((n) => now <= n.until)} />
+
+      <section className="mt-16" aria-labelledby="where">
+        <h2 id="where" className="text-[1.75rem] sm:text-4xl">Start from where you are</h2>
+        <ul className="mt-6 grid gap-x-7 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+          {SITUATIONS.map((s) => (
+            <li key={s.href} className="relative">
+              <Photo id={s.photo} className="mb-3 aspect-[3/2]" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 310px" />
+              <h3 className="text-xl"><Link href={s.href} className="focus-ring after:absolute after:inset-0 hover:underline">{s.title}</Link></h3>
+              <p className="mt-1">{s.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="mt-16 border-y border-line py-10 sm:flex sm:gap-10" aria-labelledby="why">
+        {hasPortrait ? <Image src="/images/aaron.jpg" alt="Aaron Kim" width={220} height={260} className="mb-5 w-40 rounded object-cover sm:w-52" /> : null}
+        <div>
+          <h2 id="why" className="text-[1.75rem] sm:text-4xl">Why I built this</h2>
+          <div className="mt-4 space-y-4 text-xl">
+            <p>I&apos;m Aaron, an undergraduate at UC Davis. I kept seeing the same gap. Millions of Californians can get health coverage and never do, because no one told them what they qualify for in words that make sense.</p>
+            <p>The programs exist. The money exists. The hard part is knowing where to start. So I made a place to start.</p>
+            <p>No one pays me to send you anywhere. There are no ads here, and I do not collect your answers.</p>
           </div>
-        </section>
+          <p className="mt-4"><Link href="/about" className="link">More about me and how I check the facts</Link></p>
+        </div>
+      </section>
 
-        {/* Section 1: Hero */}
-        <section className="overflow-hidden rounded-[2rem] border border-white/70 bg-white/92 shadow-card">
-          <div className="grid gap-10 px-6 py-12 sm:px-10 lg:grid-cols-[1.25fr_0.75fr] lg:px-12 lg:py-16">
-            <div className="max-w-3xl">
-              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-700">
-                California health coverage made simpler
-              </p>
-              <h1 className="mt-4 max-w-3xl text-4xl font-bold tracking-tight text-ink sm:text-5xl lg:text-6xl">
-                Figure out what health benefits you qualify for — no confusing forms, no jargon.
-              </h1>
-              <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-700 sm:text-xl">
-                Health coverage in California is complicated. We made a guide that isn't.
-              </p>
-
-              <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-                <Link
-                  href="/find-my-benefits"
-                  className="focus-ring inline-flex rounded-full bg-brand-700 px-7 py-4 text-lg font-semibold text-white transition hover:bg-brand-900"
-                >
-                  Find My Benefits &rarr;
-                </Link>
-                <a
-                  href="#how-it-works"
-                  className="focus-ring inline-flex rounded-full border border-slate-300 px-6 py-4 text-base font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
-                >
-                  See How It Works
-                </a>
+      <section className="mt-16" aria-labelledby="miss">
+        <h2 id="miss" className="text-[1.75rem] sm:text-4xl">What people usually miss</h2>
+        <ul className="mt-5">
+          {MISSED.map((m) => (
+            <li key={m.name} className="max-w-none border-b border-line py-6 sm:grid sm:grid-cols-[17rem_1fr] sm:gap-8">
+              <p className="font-serif text-2xl font-semibold text-teal">{m.value}</p>
+              <div>
+                <h3 className="font-sans text-xl"><Link href={m.href} className="link">{m.name}</Link></h3>
+                <p className="mt-1">{m.text} <span className="text-base"><Out href={m.source}>Source<span className="sr-only"> for {m.name}</span></Out></span></p>
               </div>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-base text-muted">These are the most each program pays, not what you will get. The check gives you an estimate for your household.</p>
+        <p className="mt-6"><Link href="/hidden-benefits" className="btn-quiet">See all of them</Link></p>
+      </section>
 
-              <p className="mt-4 text-sm font-semibold tracking-wide text-slate-500">
-                Free. No signup. Takes 2 minutes.
-              </p>
-            </div>
-
-            <div className="rounded-[1.75rem] border border-brand-100 bg-[linear-gradient(180deg,_#f5fbff_0%,_#f7fbf8_100%)] p-6">
-              <div className="flex flex-wrap gap-2">
-                <span className="rounded-full bg-white px-3 py-1 text-sm font-semibold text-brand-700 shadow-sm">
-                  Plain language
-                </span>
-                <span className="rounded-full bg-white px-3 py-1 text-sm font-semibold text-brand-700 shadow-sm">
-                  California-focused
-                </span>
-                <span className="rounded-full bg-white px-3 py-1 text-sm font-semibold text-brand-700 shadow-sm">
-                  Always free
-                </span>
-              </div>
-
-              <div className="mt-6">
-                <p className="text-sm font-semibold uppercase tracking-[0.14em] text-brand-700">
-                  We cover the programs most Californians actually need
-                </p>
-                <ul className="mt-4 space-y-3">
-                  {[
-                    "Medi-Cal — free or low-cost coverage",
-                    "Covered California — plans with financial help based on your income",
-                    "Medicare — federal coverage starting at 65",
-                    "Dental, vision, and mental health — yes, these are often covered too",
-                    "Pregnancy, disability, job loss, and more",
-                  ].map((item) => (
-                    <li key={item} className="flex items-start gap-3">
-                      <span className="mt-1 flex-shrink-0 text-sm font-bold text-brand-700">✓</span>
-                      <span className="text-base leading-7 text-slate-700">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="mt-6 rounded-[1.5rem] border border-amber-200 bg-amber-50 p-4">
-                <p className="text-sm leading-6 text-amber-900">
-                  California has more coverage options than most people realize — including programs for people who think they earn too much to qualify.
-                </p>
-              </div>
-            </div>
-          </div>
+      {/* These three stay hidden until data/socialProof.ts and data/partners.ts have real entries. */}
+      {IMPACT.length ? (
+        <section className="mt-16" aria-labelledby="impact">
+          <h2 id="impact" className="text-[1.75rem]">So far</h2>
+          <ul className="mt-4 grid gap-6 sm:grid-cols-3">{IMPACT.map((i) => <li key={i.label}><strong className="block font-serif text-3xl text-teal">{i.value.toLocaleString("en-US")}</strong>{i.label}<span className="block text-base text-muted">As of {formatDate(i.asOf)}</span></li>)}</ul>
         </section>
-
-        {/* Section 2: Who is this for? */}
-        <section id="who-its-for" className="mt-8 rounded-[2rem] border border-white/70 bg-white/90 p-6 shadow-card sm:p-10">
-          <div className="max-w-3xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-700">Who is this for?</p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-              Start with the situation that sounds most like you.
-            </h2>
-            <p className="mt-4 text-lg leading-8 text-slate-700">
-              You shouldn't need a law degree to figure out your health coverage. Start here.
-            </p>
-          </div>
-
-          <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-            {audienceCards.map((card) => (
-              <Link
-                key={card.title}
-                href={card.href}
-                className="group rounded-[1.75rem] border border-slate-200 bg-[linear-gradient(180deg,_#ffffff_0%,_#f8fbff_100%)] p-6 transition hover:-translate-y-1 hover:border-brand-100 hover:shadow-card"
-              >
-                <div className="flex h-full flex-col">
-                  <h3 className="text-xl font-bold text-ink">{card.title}</h3>
-                  <p className="mt-3 flex-1 text-base leading-7 text-slate-600">{card.description}</p>
-                  <p className="mt-5 text-sm font-semibold text-brand-700 transition group-hover:text-brand-900">
-                    Go to this page &rarr;
-                  </p>
-                </div>
-              </Link>
-            ))}
-          </div>
+      ) : null}
+      {QUOTES.length ? (
+        <section className="mt-16" aria-labelledby="quotes">
+          <h2 id="quotes" className="text-[1.75rem]">What people told me</h2>
+          <div className="mt-4 grid gap-8 sm:grid-cols-2">{QUOTES.map((q) => <figure key={q.quote}><blockquote className="text-xl">{q.quote}</blockquote><figcaption className="mt-2 text-muted">{q.name}{q.place ? `, ${q.place}` : ""}</figcaption></figure>)}</div>
         </section>
-
-        {/* Section 3: How it works */}
-        <section
-          id="how-it-works"
-          className="mt-8 rounded-[2rem] border border-white/70 bg-[linear-gradient(180deg,_rgba(255,255,255,0.96),_rgba(240,247,255,0.96))] p-6 shadow-card sm:p-10"
-        >
-          <div className="max-w-3xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-700">How it works</p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-              Here's how it works — it takes about 2 minutes.
-            </h2>
-            <p className="mt-4 text-lg leading-8 text-slate-700">
-              No giant forms. No confusing agency language. Just a short path toward the next best step.
-            </p>
-          </div>
-
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {howItWorksSteps.map((step, index) => (
-              <div key={step.title} className="rounded-[1.75rem] border border-slate-200 bg-white p-6">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-lg font-bold text-brand-700">
-                  {index + 1}
-                </div>
-                <h3 className="mt-5 text-xl font-bold text-ink">{step.title}</h3>
-                <p className="mt-3 text-base leading-7 text-slate-600">{step.description}</p>
-              </div>
-            ))}
-          </div>
+      ) : null}
+      {partners.length ? (
+        <section className="mt-16" aria-labelledby="sites">
+          <h2 id="sites" className="text-[1.75rem]">Used at</h2>
+          <ul className="list mt-4">{partners.map((p) => <li key={p.slug}>{p.name}</li>)}</ul>
         </section>
-
-        {/* Section 4: Trust signal bar */}
-        <section className="mt-8 rounded-[1.5rem] border border-emerald-100 bg-emerald-50/85 px-6 py-5 text-center shadow-sm">
-          <p className="text-base font-semibold text-emerald-900 sm:text-lg">
-            MediGuide is a free public guide for Californians. No ads, no insurance company ties, no data selling. Ever.
-          </p>
-        </section>
-
-        {/* Section 5: FAQ */}
-        <section id="faq" className="mt-8 rounded-[2rem] border border-white/70 bg-white/92 p-6 shadow-card sm:p-10">
-          <div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr]">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-700">Quick FAQ</p>
-              <h2 className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-                Common questions, honest answers.
-              </h2>
-              <p className="mt-4 text-lg leading-8 text-slate-700">
-                Things people ask us most often about California health coverage.
-              </p>
-
-              <div className="mt-6">
-                <Link
-                  href="/help"
-                  className="focus-ring inline-flex rounded-full border border-slate-300 px-5 py-3 text-base font-semibold text-slate-700 transition hover:bg-slate-50"
-                >
-                  More help and how-to-apply guides &rarr;
-                </Link>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              {faqItems.map((item) => (
-                <details
-                  key={item.question}
-                  className="group rounded-[1.5rem] border border-slate-200 bg-[linear-gradient(180deg,_#ffffff_0%,_#f8fafc_100%)] p-5"
-                >
-                  <summary className="cursor-pointer list-none pr-8 text-left text-lg font-semibold text-ink">
-                    <span>{item.question}</span>
-                    <span className="ml-3 inline-block text-brand-700 transition group-open:rotate-45">+</span>
-                  </summary>
-                  <p className="mt-3 text-base leading-7 text-slate-600">{item.answer}</p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
+      ) : null}
+    </main>
   );
 }

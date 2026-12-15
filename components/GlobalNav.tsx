@@ -2,115 +2,52 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-const navItems = [
-  { label: "Find My Benefits", href: "/find-my-benefits" },
-  { label: "By Age", href: "/by-age" },
-  { label: "By Situation", href: "/by-situation" },
-  { label: "Hidden Benefits", href: "/hidden-benefits" },
+const NAV = [
+  { label: "Medi-Cal in 2027", href: "/medi-cal-2027" },
+  { label: "Local help", href: "/county" },
+  { label: "By situation", href: "/by-situation" },
+  { label: "What people miss", href: "/hidden-benefits" },
   { label: "About", href: "/about" },
 ] as const;
 
-function isActivePath(pathname: string, href: string) {
-  if (href === "/") {
-    return pathname === "/";
-  }
-
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
-
 export function GlobalNav() {
   const pathname = usePathname();
-  const [isOpen, setIsOpen] = useState(false);
-
-  useEffect(() => {
-    setIsOpen(false);
-  }, [pathname]);
+  // Remember which page the menu was opened on, so it closes when the page changes.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === pathname;
+  const current = (href: string) => (pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex min-h-[4.75rem] items-center justify-between gap-4">
-          <Link href="/" className="focus-ring rounded-md text-2xl font-bold tracking-tight text-ink">
-            MediGuide
-          </Link>
-
-          <nav className="hidden items-center gap-2 md:flex" aria-label="Main">
-            {navItems.map((item) => {
-              const isActive = isActivePath(pathname, item.href);
-
-              return (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  className={`focus-ring rounded-full px-4 py-3 text-base font-semibold transition ${
-                    isActive
-                      ? "bg-brand-50 text-brand-900"
-                      : "text-slate-700 hover:bg-slate-100 hover:text-ink"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-
-          <div className="hidden md:block">
-            <Link
-              href="/help"
-              className="focus-ring inline-flex rounded-full bg-teal-700 px-5 py-3 text-base font-semibold text-white transition hover:bg-teal-800"
-            >
-              How to Apply
-            </Link>
-          </div>
-
-          <button
-            type="button"
-            aria-expanded={isOpen}
-            aria-controls="mobile-nav"
-            onClick={() => setIsOpen((current) => !current)}
-            className="focus-ring inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white p-3 text-slate-700 transition hover:bg-slate-50 md:hidden"
-          >
-            <span className="sr-only">Toggle menu</span>
-            <span className="flex w-5 flex-col gap-1.5">
-              <span className="block h-0.5 rounded-full bg-current" />
-              <span className="block h-0.5 rounded-full bg-current" />
-              <span className="block h-0.5 rounded-full bg-current" />
-            </span>
-          </button>
-        </div>
-
-        {isOpen ? (
-          <div id="mobile-nav" className="border-t border-slate-200 py-4 md:hidden">
-            <nav className="flex flex-col gap-2" aria-label="Mobile">
-              {navItems.map((item) => {
-                const isActive = isActivePath(pathname, item.href);
-
-                return (
-                  <Link
-                    key={item.label}
-                    href={item.href}
-                    className={`focus-ring rounded-2xl px-4 py-4 text-base font-semibold transition ${
-                      isActive
-                        ? "bg-brand-50 text-brand-900"
-                        : "bg-white text-slate-700 hover:bg-slate-50 hover:text-ink"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-              <Link
-                href="/help"
-                className="focus-ring mt-2 inline-flex rounded-2xl bg-teal-700 px-4 py-4 text-base font-semibold text-white transition hover:bg-teal-800"
-              >
-                How to Apply
-              </Link>
-            </nav>
-          </div>
-        ) : null}
+    <header className="sticky top-0 z-40 border-b border-line bg-paper print:hidden">
+      <a href="#main" className="btn-primary sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-2">Skip to the page</a>
+      <div className="mx-auto flex min-h-16 max-w-5xl items-center justify-between gap-4 px-5 sm:px-8">
+        <Link href="/" className="focus-ring font-serif text-2xl font-semibold text-teal">MediGuide</Link>
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+          {NAV.map((i) => (
+            <Link key={i.href} href={i.href} aria-current={current(i.href)} className="nav-link">{i.label}</Link>
+          ))}
+          <Link href="/find-my-benefits" aria-current={current("/find-my-benefits")} className="btn-primary ml-2 !min-h-11 !py-2">Check my benefits</Link>
+        </nav>
+        <button
+          type="button" aria-expanded={open} aria-controls="mobile-nav"
+          onClick={() => setOpenOn(open ? null : pathname)}
+          className="focus-ring min-h-11 rounded border border-ink px-4 font-semibold lg:hidden"
+        >
+          {open ? "Close" : "Menu"}
+        </button>
       </div>
+      {open ? (
+        <nav id="mobile-nav" aria-label="Main" className="border-t border-line px-5 pb-4 lg:hidden">
+          {[{ label: "Check my benefits", href: "/find-my-benefits" }, ...NAV, { label: "How to apply", href: "/help" }].map((i) => (
+            <Link key={i.href} href={i.href} aria-current={current(i.href)} onClick={() => setOpenOn(null)}
+              className="focus-ring flex min-h-12 items-center border-b border-line text-lg font-medium aria-[current=page]:text-teal">
+              {i.label}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
     </header>
   );
 }

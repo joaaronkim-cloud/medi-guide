@@ -1,54 +1,17 @@
 /**
- * components/TelText.tsx
- *
- * Renders a string and automatically wraps any US phone number patterns
- * (e.g. 1-800-000-0000 or 800-000-0000) in a tappable <a href="tel:"> link.
- *
- * Used on pages where phone numbers are embedded inside content strings
- * (by-situation, hidden-benefits, quiz detail panels) so mobile users
- * can tap to call without manual dialing.
- *
- * Does NOT convert vanity numbers (e.g. 1-844-SERV-CAL) — digits only.
+ * Renders a string and turns every phone number in it into a tap-to-call link.
+ * Handles 1-800-000-0000, 916-000-0000, 2-1-1 and 9-8-8.
  */
-
 import type { ReactNode } from "react";
+import { telHref } from "@/lib/phone";
 
-type Props = {
-  text: string;
-  /** Tailwind classes applied to the tel: link. Defaults to a brand-colored style. */
-  linkClassName?: string;
-};
+const SPLIT = /((?:1-)?\d{3}-\d{3}-\d{4}|\b(?:2-1-1|9-8-8|9-1-1)\b)/g;
+const IS_PHONE = /^(?:(?:1-)?\d{3}-\d{3}-\d{4}|2-1-1|9-8-8|9-1-1)$/;
 
-// Split pattern: capture group means matched phone numbers appear in the split array
-const SPLIT_PATTERN = /(1-[0-9]{3}-[0-9]{3}-[0-9]{4}|[0-9]{3}-[0-9]{3}-[0-9]{4})/g;
-
-// Anchor test: checks whether a segment IS a phone number (stateless, no g flag)
-const IS_PHONE = /^(?:1-[0-9]{3}-[0-9]{3}-[0-9]{4}|[0-9]{3}-[0-9]{3}-[0-9]{4})$/;
-
-export function TelText({ text, linkClassName }: Props): ReactNode {
-  const parts = text.split(SPLIT_PATTERN);
-
-  // Single segment — no phone number found, return plain text
+export function TelText({ text }: { text: string }): ReactNode {
+  const parts = text.split(SPLIT);
   if (parts.length === 1) return text;
-
-  const cls =
-    linkClassName ??
-    "font-semibold text-brand-700 hover:text-brand-900 hover:underline";
-
-  return (
-    <>
-      {parts.map((part, i) => {
-        if (IS_PHONE.test(part)) {
-          // Strip hyphens to get the dialing number (e.g. 18008471234)
-          const tel = part.replace(/-/g, "");
-          return (
-            <a key={i} href={`tel:${tel}`} className={cls}>
-              {part}
-            </a>
-          );
-        }
-        return <span key={i}>{part}</span>;
-      })}
-    </>
+  return parts.map((part, i) =>
+    IS_PHONE.test(part) ? <a key={i} href={telHref(part)} className="link whitespace-nowrap">{part}</a> : part,
   );
 }

@@ -107,8 +107,10 @@ export function buildPlan(a: Answers, now: Date = new Date()): Plan {
   const under = (limit: number) => !known || income <= limit;
   const why: ReasonId = known ? "income-under" : "income-unsure";
   const adult = a.age === "19-59" || a.age === "60-64";
-  const hasKids = is("kids-under-5") || is("kids-5-13") || a.age === "under-19";
+  // Work rules excuse people with a young child at home, so ages are split at 14.
   const youngKidAtHome = is("kids-under-5") || is("kids-5-13");
+  const kidAtHome = youngKidAtHome || is("kids-14-18");
+  const hasKids = kidAtHome || a.age === "under-19";
   const mixed = a.immigration === true;
   const openEnrollment = today >= F.ccStart.value && today <= F.ccEnd.value;
 
@@ -146,7 +148,8 @@ export function buildPlan(a: Answers, now: Date = new Date()): Plan {
   // Medi-Cal ------------------------------------------------------------------
   const mcAdult = bySize(F.mcAdultMonthly.value, size, F.mcAdultExtra.value);
   const mcKid = bySize(F.mcKidMonthly.value, size, F.mcKidExtra.value);
-  const mcPreg = bySize(F.mcPregMonthly.value, size, F.mcPregExtra.value);
+  // Medi-Cal counts the baby during pregnancy. CalFresh does not.
+  const mcPreg = bySize(F.mcPregMonthly.value, size + 1, F.mcPregExtra.value);
   const maybeSelf = a.age === "under-19" ? under(mcKid) : under(mcAdult);
   let mediCalLikely = has("medi-cal");
   if (!has("medi-cal")) {
@@ -165,7 +168,7 @@ export function buildPlan(a: Answers, now: Date = new Date()): Plan {
         score: has("job-insurance") ? 70 : 92,
       });
     }
-    if (youngKidAtHome && a.age !== "under-19" && !under(mcAdult) && under(mcKid)) {
+    if (kidAtHome && a.age !== "under-19" && !under(mcAdult) && under(mcKid)) {
       add({ id: "medi-cal-kids", reasons: ["kids", why], limit: mcKid, score: 80 });
     }
   }

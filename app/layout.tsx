@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Inter } from "next/font/google";
-import { Analytics } from "@vercel/analytics/react";
-import { GoogleAnalytics } from "@next/third-parties/google";
+import { Public_Sans, Source_Serif_4 } from "next/font/google";
+import { PARTNERS } from "@/data/partners";
+import { SiteAnalytics } from "@/components/SiteAnalytics";
 import { GlobalFooter } from "@/components/GlobalFooter";
 import { GlobalNav } from "@/components/GlobalNav";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap",
-});
+const sans = Public_Sans({ subsets: ["latin"], display: "swap", variable: "--font-sans" });
+const serif = Source_Serif_4({ subsets: ["latin"], display: "swap", variable: "--font-serif" });
 
 /**
  * Absolute origin for OG image URLs. Required — without a metadataBase Next
@@ -28,8 +26,12 @@ const siteOrigin =
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
-  title: "MediGuide.health",
-  description: "A simple California healthcare benefits guide for Medi-Cal, Medicare, and related options.",
+  title: {
+    default: "MediGuide.health — Free California benefits checker (Medi-Cal, CalFresh, Covered California)",
+    template: "%s | MediGuide.health",
+  },
+  description:
+    "Answer 7 short questions and see which California benefits you may be missing, about how much they are worth, and who to call. Free and private. Student-built and independent.",
   // Deliberately no openGraph/twitter title, description, or url here: those
   // fields are inherited by every route, which would make each page advertise
   // the homepage's copy and point og:url back at the homepage. Left unset,
@@ -58,19 +60,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en">
-      <body className={inter.className}>
-        <div className="flex min-h-screen flex-col">
+    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+      <body>
+        <div className="flex min-h-screen flex-col print:block">
           <GlobalNav />
           <div className="flex-1">{children}</div>
           <GlobalFooter />
         </div>
-        {/* Vercel Web Analytics — free, no cookies, auto-enabled on Vercel */}
-        <Analytics />
-        {/* Google Analytics 4 — add GA_MEASUREMENT_ID to Vercel env vars to activate */}
-        {process.env.NEXT_PUBLIC_GA_ID && (
-          <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />
-        )}
+        {/* Vercel Web Analytics only: no cookies, totals only. No other trackers. */}
+        <SiteAnalytics sites={PARTNERS.map((p) => p.slug)} />
       </body>
     </html>
   );

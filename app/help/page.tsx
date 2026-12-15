@@ -1,354 +1,96 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PrintButton } from "@/components/PrintButton";
+import { Bullets, FactsChecked, Out, Page, PageHead, Phone, Section, Source } from "@/components/ui";
+import { FACTS as F, formatDate, type FactKey } from "@/data/facts";
+import { bringBasics } from "@/data/programText";
 
 export const metadata: Metadata = {
-  title: "Help and How to Apply | MediGuide.health",
-  description:
-    "How to apply for Medi-Cal, Covered California, and Medicare in California. Free help resources, answers to common questions, and your patient rights.",
+  title: "How to apply for Medi-Cal, CalFresh, Covered California and Medicare",
+  description: "Step by step: where to apply, what to bring, how long it takes, what to do if you are turned down, and who can help you for free.",
 };
 
-const applyCards = [
-  {
-    id: "medi-cal",
-    title: "Medi-Cal",
-    subtitle: "Free or low-cost coverage for income-qualifying Californians",
-    steps: [
-      "Apply online at BenefitsCal.com — the fastest way to start.",
-      "You can also apply through Covered California and the system will automatically check your Medi-Cal eligibility.",
-      "Or visit your county DPSS (Department of Public Social Services) office in person.",
-      "For most adults ages 19–64, you may qualify if your income is below roughly 138% of the federal poverty level (about $22,025 per year for one person in 2026).",
-      "Processing usually takes up to 45 days, but many applicants are approved faster. You do not have to wait to see a doctor — ask your provider about presumptive eligibility.",
-    ],
-    contactLabel: "BenefitsCal: benefitscal.com",
-    phone: "1-877-847-3663",
-    tel: "18778473663",
-    note: "You can start an application without having all your documents. Gather what you have and submit the rest later.",
-  },
-  {
-    id: "covered-california",
-    title: "Covered California",
-    subtitle: "Marketplace insurance plans, often with significant financial help",
-    steps: [
-      "Open enrollment runs November 1 through January 31 each year.",
-      "If you lose coverage or have a qualifying life event — job loss, a move, a new baby, marriage — you have 60 days to enroll outside open enrollment.",
-      "Apply at CoveredCA.com or call the number below.",
-      "Free certified enrollment assisters are available across California to help you compare plans at no cost — find one at CoveredCA.com.",
-      "Many Californians who earn too much for Medi-Cal still qualify for significant monthly premium savings through premium tax credits.",
-    ],
-    contactLabel: "Covered California: coveredca.com",
-    phone: "1-800-300-1506",
-    tel: "18003001506",
-    note: "Use the Shop and Compare tool on CoveredCA.com to estimate your monthly costs before you formally enroll.",
-  },
-  {
-    id: "medicare",
-    title: "Medicare",
-    subtitle: "Federal health coverage for people 65 and older, and some younger people with disabilities",
-    steps: [
-      "Apply through the Social Security Administration at SSA.gov.",
-      "Your Initial Enrollment Period starts 3 months before your 65th birthday and ends 3 months after.",
-      "If you have employer coverage, check whether you should delay Medicare Part B — enrolling while you still have employer coverage may let you avoid a late enrollment penalty later.",
-      "For prescription drug coverage, enroll in a Medicare Part D plan at the same time you enroll in Medicare.",
-      "HICAP (Health Insurance Counseling and Advocacy Program) offers free, unbiased Medicare counseling for California residents at any stage.",
-    ],
-    contactLabel: "HICAP — free Medicare counseling:",
-    phone: "1-800-434-0222",
-    tel: "18004340222",
-    note: "Missing your Initial Enrollment Period without qualifying coverage can result in permanent late penalties that last the rest of your life.",
-  },
+const FAQ: [q: string, a: string][] = [
+  ["Does it cost money to apply?", "No. Applying for Medi-Cal, CalFresh, WIC, CalWORKs and the Medicare Savings Program is free. If someone asks you to pay for the form, stop and call your county."],
+  ["How long does Medi-Cal take?", `The county has up to ${F.mcDecisionDays.value} days to decide. It can take up to 90 days if the county has to decide if you have a disability.`],
+  ["What if I need care before I hear back?", "Ask a hospital or clinic for \"presumptive eligibility.\" That means short-term Medi-Cal that covers you while your full application is checked."],
+  ["I was turned down. Is that final?", `No. The notice tells you how to ask for a hearing. You have ${F.mcHearingDays.value} days from the date on it. Free legal help is at ${F.hcaPhone.value}.`],
+  ["Can I apply if I have no address or ID?", "Yes. You can apply for CalFresh with no address and no photo ID. Tell the county how you want to get your mail."],
+  ["Can I get CalFresh if I get SSI or Social Security?", "Yes. You can have them at the same time in California."],
+  ["Do you save my quiz answers?", "No. They stay on your phone or computer. If you save your plan, your answers are inside the link itself. We do not keep a copy."],
 ];
 
-const helpResources = [
-  {
-    name: "HICAP — Free Medicare Counseling",
-    description:
-      "One-on-one help comparing Medicare plans, understanding your options, and navigating appeals. Unbiased and available statewide.",
-    website: null,
-    phone: "1-800-434-0222",
-    tel: "18004340222",
-  },
-  {
-    name: "BenefitsCal",
-    description:
-      "California's online portal to apply for Medi-Cal, CalFresh, and other public benefit programs.",
-    website: "benefitscal.com",
-    phone: "1-877-847-3663",
-    tel: "18778473663",
-  },
-  {
-    name: "Covered California",
-    description:
-      "Enroll in marketplace health insurance plans. Find certified enrollment helpers near you.",
-    website: "coveredca.com",
-    phone: "1-800-300-1506",
-    tel: "18003001506",
-  },
-  {
-    name: "Medi-Cal Member Help Center",
-    description:
-      "Questions about your current Medi-Cal coverage, plan, or benefits.",
-    website: null,
-    phone: "1-800-541-5555",
-    tel: "18005415555",
-  },
-  {
-    name: "2-1-1 — Local Referrals",
-    description:
-      "Local health and social service referrals in most California counties. Available in multiple languages.",
-    website: null,
-    phone: "Dial 2-1-1",
-    tel: "211",
-  },
-  {
-    name: "988 — Mental Health and Crisis Line",
-    description:
-      "Free, confidential mental health support and crisis help, available 24/7 by call or text. California connects to local crisis centers.",
-    website: null,
-    phone: "Call or text 988",
-    tel: "988",
-  },
-];
-
-const faqItems = [
-  {
-    question: "What if I earn too much for Medi-Cal but can't afford private insurance?",
-    answer:
-      "Covered California may still help you through premium tax credits. Federal subsidies are available for income up to 400% of the federal poverty level — about $63,840 per year for a single person in 2026. Note: the enhanced subsidies from 2021–2025 (IRA/ARPA) expired at the end of 2025, so 2026 premiums are higher on average. Use CoveredCA.com's Shop and Compare tool to see your actual estimated cost.",
-  },
-  {
-    question: "What if I applied but got denied?",
-    answer:
-      "You have the right to appeal. For Medi-Cal, you can request a State Fair Hearing within 90 days of your denial notice. For Covered California, you can appeal directly with them. Eligibility errors happen. Many people qualify after an appeal, so do not give up after one denial.",
-  },
-  {
-    question: "What documents do I need to apply for Medi-Cal?",
-    answer:
-      "Generally you will need proof of California residency, Social Security numbers for U.S. citizens in your household, and income information. You can start an application at BenefitsCal.com without having all your documents — you can upload or submit them after you start.",
-  },
-  {
-    question: "Do I need to renew my Medi-Cal coverage every year?",
-    answer:
-      "Yes, every 12 months. You will receive a renewal notice by mail. Keep your address current with your county so you do not miss it. If you do not respond to the renewal notice, your coverage may end even if you still qualify.",
-  },
-  {
-    question: "Can I have both Medi-Cal and Medicare at the same time?",
-    answer:
-      "Yes. This is called being \"dual eligible.\" Medicare pays first, and Medi-Cal can help cover Medicare premiums, deductibles, copays, and some services Medicare does not cover. If you qualify for both, apply for both — they work well together.",
-  },
-  {
-    question: "Will applying for Medi-Cal affect my immigration case?",
-    answer:
-      "Emergency Medi-Cal is available to everyone regardless of immigration status. Important 2026 update: as of January 1, 2026, new undocumented adults (19+) can no longer enroll in full-scope Medi-Cal — only Emergency Medi-Cal and pregnancy coverage remain available for new adult applicants in this group. Children under 19, pregnant people, and former foster youth under 26 are still fully covered regardless of status. If you are already enrolled in Medi-Cal, you can keep your coverage as long as you renew on time. A legal aid organization can give you guidance specific to your situation.",
-  },
-  {
-    question: "What is the income limit for Medi-Cal?",
-    answer:
-      "For most adults ages 19–64, the limit is about 138% of the federal poverty level — roughly $22,025 per year for a single person in 2026. For a family of 4, the limit is approximately $55,500. Children and pregnant people qualify at much higher income levels. These amounts are updated each year when HHS publishes new federal poverty guidelines.",
-  },
-] as const;
-
-const rightsItems = [
-  "The right to receive care without discrimination based on race, color, national origin, disability, age, sex, religion, or sexual orientation.",
-  "The right to receive a clear explanation of your diagnosis and treatment options in a language you understand.",
-  "The right to appeal or file a grievance when your health plan denies a service or claim.",
-  "The right to request and receive copies of your medical records.",
-  "The right to choose your own primary care doctor within your health plan's network.",
-  "The right to emergency care at any time, regardless of your health plan or prior authorization.",
-] as const;
-
-const jumpLinks = [
-  { label: "How to Apply", href: "#how-to-apply" },
-  { label: "Free Help Resources", href: "#free-help-resources" },
-  { label: "Common Questions", href: "#common-questions" },
-  { label: "Your Rights", href: "#your-rights" },
-] as const;
+const USED: FactKey[] = ["mcDecisionDays", "mcHearingDays", "hcaPhone", "ccEnd", "ccPhone", "ccSpanishPhone", "cfPhone", "mcHelpline", "hicapPhone", "iepMonths", "noAddress"];
 
 export default function HelpPage() {
+  const faqLd = {
+    "@context": "https://schema.org", "@type": "FAQPage",
+    mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+  };
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(214,236,255,0.55),_transparent_34%),linear-gradient(180deg,_#f9fcff_0%,_#f7fbf8_52%,_#fffaf2_100%)]">
-      <div className="mx-auto max-w-6xl px-6 py-8 sm:px-8 sm:py-12">
-        <header className="rounded-[2rem] border border-white/70 bg-white/92 p-6 shadow-card sm:p-10">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-700">Help</p>
-              <h1 className="mt-3 text-4xl font-bold tracking-tight text-ink sm:text-5xl">
-                Help and How to Apply
-              </h1>
-            </div>
-            <Link
-              href="/"
-              className="focus-ring inline-flex rounded-full border border-slate-300 px-5 py-3 text-base font-semibold text-slate-700 transition hover:bg-slate-50"
-            >
-              Back to Homepage
-            </Link>
-          </div>
-          <p className="mt-5 max-w-4xl text-lg leading-8 text-slate-700 sm:text-xl">
-            How to apply for California health coverage, where to get free one-on-one help, answers to
-            common questions, and your rights as a patient.
-          </p>
-          <div className="mt-6 rounded-[1.5rem] border border-brand-100 bg-brand-50/70 p-4">
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-brand-700">Jump to section</p>
-            <nav aria-label="Jump to section" className="mt-3 flex flex-wrap gap-3">
-              {jumpLinks.map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  className="focus-ring rounded-full border border-brand-100 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand-500 hover:text-ink"
-                >
-                  {link.label}
-                </a>
-              ))}
-            </nav>
-          </div>
-        </header>
+    <Page>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
+      <PageHead title="How to apply">
+        <p>You can do this alone, but you do not have to. The people on this page who help with forms do not charge.</p>
+      </PageHead>
 
-        {/* How to Apply */}
-        <section id="how-to-apply" className="mt-8 scroll-mt-24">
-          <div className="rounded-[2rem] border border-white/70 bg-white/92 p-6 shadow-card sm:p-10">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-700">How to Apply</p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-              Applying step by step
-            </h2>
-            <p className="mt-4 text-lg leading-8 text-slate-700">
-              In California there is no "wrong door" — you can start your application through any of the
-              paths below and the system will help sort out which programs you qualify for.
-            </p>
-          </div>
+      <Section id="how-to-apply" title="Before you start">
+        <p>Get these together if you can. Apply even if something is missing. You can send it later.</p>
+        <Bullets items={bringBasics.en} />
+        <p>The day you apply matters. Your benefits are often counted from that date, so send the form first and fix the details after.</p>
+        <PrintButton />
+      </Section>
 
-          <div className="mt-5 space-y-5">
-            {applyCards.map((card) => (
-              <section
-                key={card.id}
-                id={card.id}
-                className="scroll-mt-24 rounded-[1.75rem] border border-slate-200 bg-white p-6 shadow-card sm:p-8"
-              >
-                <h3 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{card.title}</h3>
-                <p className="mt-1 text-base font-semibold text-slate-500">{card.subtitle}</p>
+      <Section id="medi-cal" title="Medi-Cal and CalFresh">
+        <ol className="steps">
+          <li>Go to <Out href="https://benefitscal.com/">BenefitsCal.com</Out>, or call <Phone n={F.cfPhone.value} />. You can also walk in to <Link href="/county" className="link">your county office</Link>.</li>
+          <li>Ask for Medi-Cal and CalFresh on the same form. One application can cover both.</li>
+          <li>Write down the date and the name of the person you talked to.</li>
+          <li>Pick up calls from numbers you do not know for the next two weeks. CalFresh needs a short interview, and the county may call you for it.</li>
+          <li>Open every letter. It may ask for one more paper, with a date to send it by.</li>
+        </ol>
+        <p>Already have Medi-Cal? <Link href="/medi-cal-2027" className="link">See what changes in 2027</Link>.</p>
+      </Section>
 
-                <div className="mt-5">
-                  <p className="text-base font-semibold text-ink">Steps:</p>
-                  <ol className="mt-3 list-decimal space-y-3 pl-6 text-lg leading-8 text-slate-700">
-                    {card.steps.map((step) => (
-                      <li key={step}>{step}</li>
-                    ))}
-                  </ol>
-                </div>
+      <Section id="covered-california" title="Covered California">
+        <p>This is for people who make too much for Medi-Cal and have no plan from a job. To be covered in 2027, sign up by <strong>{formatDate(F.ccEnd.value)}</strong>. After that, you need a big life change, like losing a job or having a baby.</p>
+        <p>Call <Phone n={F.ccPhone.value} /> and ask for a free enrollment helper. For Spanish, call <Phone n={F.ccSpanishPhone.value} />.</p>
+      </Section>
 
-                <div className="mt-5 rounded-[1.25rem] border border-brand-100 bg-brand-50 px-5 py-3">
-                  <p className="text-base font-semibold text-brand-900">
-                    {card.contactLabel}{" "}
-                    <a
-                      href={`tel:${card.tel}`}
-                      className="text-brand-700 hover:text-brand-900 hover:underline"
-                    >
-                      {card.phone}
-                    </a>
-                  </p>
-                </div>
+      <Section id="medicare" title="Medicare">
+        <p>Your first sign-up window lasts {F.iepMonths.value} months. It starts 3 months before the month you turn 65. You sign up with Social Security, at <Out href="https://www.ssa.gov/medicare/sign-up">SSA.gov</Out> or <Phone n="1-800-772-1213" />.</p>
+        <p>Before you pick a plan, call HICAP at <Phone n={F.hicapPhone.value} />. They are free and they do not sell insurance. Ask them to check if the state can <Link href="/hidden-benefits#medicare-savings" className="link">pay your Part B premium</Link>.</p>
+      </Section>
 
-                <p className="mt-4 text-base leading-7 text-slate-600">
-                  <strong>Good to know:</strong> {card.note}
-                </p>
-              </section>
-            ))}
-          </div>
-        </section>
+      <Section id="free-help-resources" title="People who help for free">
+        <table className="plain">
+          <thead><tr><th scope="col">Who</th><th scope="col">Call</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Local shelter, food and clinics</th><td><Phone n="2-1-1" /></td></tr>
+            <tr><th scope="row">Medi-Cal help line</th><td><Phone n={F.mcHelpline.value} /></td></tr>
+            <tr><th scope="row">Medicare questions (HICAP)</th><td><Phone n={F.hicapPhone.value} /></td></tr>
+            <tr><th scope="row">Legal help when you are turned down</th><td><Phone n={F.hcaPhone.value} /></td></tr>
+            <tr><th scope="row">Crisis line, call or text</th><td><Phone n="9-8-8" /></td></tr>
+          </tbody>
+        </table>
+        <p>Want to sit down with someone? <Link href="/county" className="link">Find your county</Link>.</p>
+      </Section>
 
-        {/* Free Help Resources */}
-        <section
-          id="free-help-resources"
-          className="mt-8 scroll-mt-24 rounded-[2rem] border border-white/70 bg-white/92 p-6 shadow-card sm:p-10"
-        >
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-700">Free Help</p>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            Get free help from real people
-          </h2>
-          <p className="mt-4 text-lg leading-8 text-slate-700">
-            You do not have to figure this out alone. These are trusted, free resources available to
-            California residents.
-          </p>
+      <Section id="common-questions" title="Questions people ask">
+        <dl className="space-y-6">
+          {FAQ.map(([q, a]) => <div key={q}><dt className="font-semibold">{q}</dt><dd className="mt-1 max-w-[68ch]">{a}</dd></div>)}
+        </dl>
+      </Section>
 
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
-            {helpResources.map((resource) => (
-              <div
-                key={resource.name}
-                className="rounded-[1.5rem] border border-slate-200 bg-[linear-gradient(180deg,_#ffffff_0%,_#f8fbff_100%)] p-5"
-              >
-                <p className="text-lg font-bold text-ink">{resource.name}</p>
-                <p className="mt-2 text-base leading-7 text-slate-700">{resource.description}</p>
-                <p className="mt-3 text-base font-semibold text-brand-700">
-                  {resource.website && <>{resource.website} or </>}
-                  <a
-                    href={`tel:${resource.tel}`}
-                    className="hover:text-brand-900 hover:underline"
-                  >
-                    {resource.phone}
-                  </a>
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Common Questions */}
-        <section
-          id="common-questions"
-          className="mt-8 scroll-mt-24 rounded-[2rem] border border-white/70 bg-white/92 p-6 shadow-card sm:p-10"
-        >
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-700">Common Questions</p>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            Questions we hear all the time
-          </h2>
-
-          <div className="mt-8 space-y-4">
-            {faqItems.map((item) => (
-              <details
-                key={item.question}
-                className="group rounded-[1.5rem] border border-slate-200 bg-[linear-gradient(180deg,_#ffffff_0%,_#f8fafc_100%)] p-5"
-              >
-                <summary className="cursor-pointer list-none pr-8 text-left text-lg font-semibold text-ink">
-                  <span>{item.question}</span>
-                  <span className="ml-3 inline-block text-brand-700 transition group-open:rotate-45">+</span>
-                </summary>
-                <p className="mt-3 text-base leading-7 text-slate-600">{item.answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        {/* Your Rights */}
-        <section
-          id="your-rights"
-          className="mt-8 scroll-mt-24 rounded-[2rem] border border-white/70 bg-white/92 p-6 shadow-card sm:p-10"
-        >
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand-700">Your Rights</p>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            Know your rights as a patient
-          </h2>
-          <p className="mt-4 text-lg leading-8 text-slate-700">
-            California gives health plan members strong legal protections. Here are your key rights.
-          </p>
-
-          <ul className="mt-6 space-y-4">
-            {rightsItems.map((right) => (
-              <li key={right} className="flex items-start gap-4">
-                <span className="mt-1.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-bold text-brand-700">
-                  ✓
-                </span>
-                <p className="text-lg leading-8 text-slate-700">{right}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="mt-8 rounded-[1.75rem] border border-amber-200 bg-amber-50 p-5 sm:p-6">
-          <p className="text-base leading-7 text-amber-900">
-            <strong>Reminder:</strong> MediGuide.health is a free, non-commercial informational guide.
-            We are not a government agency and cannot process applications or appeals. For official
-            help, use the resources listed above.
-          </p>
-        </section>
-      </div>
-    </main>
+      <Section id="your-rights" title="Your rights">
+        <Bullets items={[
+          "You can apply the same day you ask. No one can tell you to come back later to get a form.",
+          "You can have an interpreter for free. Ask for one in your language.",
+          "You get a written notice when the county says yes, says no, or changes your benefits.",
+          <>If you do not agree, you can ask for a hearing. You have {F.mcHearingDays.value} days from the date on a Medi-Cal notice. If your health plan said no to care, you ask the plan first. Source: <Source k="mcHearingDays" />.</>,
+        ]} />
+      </Section>
+      <FactsChecked keys={USED} />
+    </Page>
   );
 }

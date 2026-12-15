@@ -25,14 +25,14 @@ export function ShareCard({
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        background: "linear-gradient(135deg, #15477d 0%, #12304f 100%)",
+        background: "#FAF6EE",
         padding: "72px 80px",
       }}
     >
       <div style={{ display: "flex", alignItems: "center" }}>
         <svg width="104" height="104" viewBox="0 0 100 100">
           <path
-            fill="#5BA99A"
+            fill="#0B5351"
             d="M 18,91 Q 10,91 10,83 L 10,29 A 20,20 0 0 1 30,9 L 34,9 L 50,50 L 66,9 L 70,9 A 20,20 0 0 1 90,29 L 90,83 Q 90,91 82,91 Z"
           />
           <rect x="39" y="56" width="22" height="8" rx="2" fill="white" />
@@ -46,7 +46,7 @@ export function ShareCard({
           style={{
             marginLeft: 26,
             fontSize: 46,
-            color: "#dbeafe",
+            color: "#0B5351",
           }}
         >
           MediGuide.health
@@ -60,21 +60,21 @@ export function ShareCard({
             width: 180,
             height: 10,
             borderRadius: 5,
-            background: "#5BA99A",
+            background: "#A8400D",
             marginBottom: 34,
           }}
         />
         <div
           style={{
             fontSize: 88,
-            color: "#ffffff",
+            color: "#1B2829",
             lineHeight: 1.12,
             letterSpacing: "-0.02em",
           }}
         >
           {headline}
         </div>
-        <div style={{ marginTop: 28, fontSize: 38, color: "#93c5fd" }}>
+        <div style={{ marginTop: 28, fontSize: 38, color: "#0B5351" }}>
           {subline}
         </div>
       </div>
