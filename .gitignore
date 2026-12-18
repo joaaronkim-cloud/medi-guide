@@ -15,3 +15,7 @@ coverage
 
 # TypeScript incremental build cache
 *.tsbuildinfo
+
+# Design check snapshots and the local before/after page
+.baseline/
+design-review.html
