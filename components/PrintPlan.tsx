@@ -20,7 +20,7 @@ export function PrintPlan({ plan: full, county, lang, url, site }: { plan: Plan;
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date());
   const extra = plan.results.length - MAX_ITEMS;
   return (
-    <div className="hidden text-[12pt] leading-snug text-black print:block">
+    <div data-print-sheet="" className="hidden text-[12pt] leading-snug text-black print:block">
       <div className="flex items-start justify-between gap-6 border-b-2 border-black pb-2">
         <div>
           <p className="font-serif text-[20pt] font-semibold leading-tight">{t.printTitle}</p>

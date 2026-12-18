@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Page, PageHead } from "@/components/ui";
+import { Page, PageHead, PageReviewed } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "California benefits by age",
@@ -26,6 +26,7 @@ export default function ByAgePage() {
           </li>
         ))}
       </ul>
+      <PageReviewed />
     </Page>
   );
 }

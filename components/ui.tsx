@@ -19,9 +19,9 @@ export function PageHead({ title, children }: { title: string; children?: ReactN
 
 export function Section({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
   return (
-    <section id={id} className="mt-12 scroll-mt-24 border-t border-line pt-8">
+    <section id={id} className="divider mt-14 scroll-mt-24 pt-10">
       <h2 className="text-2xl sm:text-[1.75rem]">{title}</h2>
-      <div className="mt-4 space-y-4">{children}</div>
+      <div className="mt-3 space-y-4">{children}</div>
     </section>
   );
 }
@@ -30,20 +30,44 @@ export function Phone({ n, lead }: { n: string; lead?: string }) {
   return <a href={telHref(n)} className="link whitespace-nowrap">{lead ? `${lead} ${n}` : n}</a>;
 }
 
-export function Out({ href, children }: { href: string; children: ReactNode }) {
-  return <a href={href} className="link" rel="noopener">{children}</a>;
+/** A small arrow that marks a link to another website. */
+export function OutIcon() {
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 12 12" className="out-icon">
+      <path d="M4.5 2.5h5v5M9.5 2.5 3 9" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+const offSite = (href: string) => /^https?:\/\//.test(href);
+
+export function Out({ href, children, label }: { href: string; children: ReactNode; label?: string }) {
+  return <a href={href} className="link" rel="noopener" aria-label={label}>{children}{offSite(href) ? <OutIcon /> : null}</a>;
 }
 
 export function Source({ k }: { k: FactKey }) {
-  return <a href={FACTS[k].sourceUrl} className="link" rel="noopener">{FACTS[k].sourceName}</a>;
+  return <a href={FACTS[k].sourceUrl} className="link" rel="noopener">{FACTS[k].sourceName}{offSite(FACTS[k].sourceUrl) ? <OutIcon /> : null}</a>;
 }
 
 /** One checked date per page. Pass the facts the page uses. */
 export function FactsChecked({ keys, date }: { keys?: FactKey[]; date?: string }) {
   return (
-    <p className="mt-14 border-t border-line pt-5 text-base text-muted">
+    <p className="divider mt-16 pt-5 text-base text-muted">
       Facts on this page last checked: {formatDate(date ?? lastChecked(keys))}.{" "}
       <Link href="/sources" className="link">See every source</Link>
+    </p>
+  );
+}
+
+/**
+ * The "page last reviewed" line, for pages without their own FactsChecked line.
+ * Same words and same date as the footer, from the same place.
+ */
+export function PageReviewed() {
+  return (
+    <p className="divider mt-16 pt-5 text-base text-muted">
+      <span className="num">Facts last checked: {formatDate(lastChecked())}.</span>{" "}
+      <Link href="/sources" className="link">Where our facts come from</Link>
     </p>
   );
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactLine } from "@/components/ContactLine";
-import { Page, PageHead, Phone, Section } from "@/components/ui";
+import { Page, PageHead, Phone, Section, PageReviewed } from "@/components/ui";
 import { FACTS as F } from "@/data/facts";
 
 export const metadata: Metadata = {
@@ -31,6 +31,7 @@ export default function ContactPage() {
         </table>
         <p>Or <Link href="/county" className="link">find your county office</Link>.</p>
       </Section>
+      <PageReviewed />
     </Page>
   );
 }

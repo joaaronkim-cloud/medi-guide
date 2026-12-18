@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactLine } from "@/components/ContactLine";
-import { Bullets, Page, PageHead, Section } from "@/components/ui";
+import { Bullets, Page, PageHead, Section, PageReviewed } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "For clinics, volunteers and anyone helping someone",
@@ -63,6 +63,7 @@ export default function PartnersPage() {
         <p>I&apos;m Aaron Kim, a student at UC Davis. Tell me about your site and what would make this more useful there.</p>
         <ContactLine />
       </Section>
+      <PageReviewed />
     </Page>
   );
 }

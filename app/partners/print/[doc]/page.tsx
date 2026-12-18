@@ -54,7 +54,7 @@ export default async function PrintDocPage({ params }: Props) {
   if (!d) notFound();
   const other = doc.endsWith("-es") ? doc.slice(0, -3) : `${doc}-es`;
   return (
-    <main id="main" lang={d.lang} className="mx-auto max-w-[8.5in] px-5 py-8 print:p-0">
+    <main id="main" data-print-sheet="" lang={d.lang} className="mx-auto max-w-[8.5in] px-5 py-8 print:p-0">
       <div className="mb-6 flex flex-wrap items-center gap-4 print:hidden">
         <PrintButton label={d.lang === "es" ? "Imprimir" : "Print"} />
         {PRINT_DOCS[other] ? <Link className="link" href={`/partners/print/${other}`} lang={PRINT_DOCS[other].lang}>{PRINT_DOCS[other].lang === "es" ? "Versión en español" : "English version"}</Link> : null}
