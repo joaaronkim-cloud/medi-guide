@@ -68,4 +68,5 @@ Real photos of California places and people, taken for this site, would beat sto
 ## Skipped
 
 - **No pull request.** The GitHub CLI (`gh`) isn't installed and there's no GitHub token, so the PR wasn't opened. The branch is pushed. Open the PR from the link in the summary.
+- **Verify not run against the preview.** Vercel built the preview at https://medi-guide-cnc39334v-joaaronkim-clouds-projects.vercel.app, but Vercel Deployment Protection sends every request to a Vercel sign-in page. To run the check yourself, sign in, or turn on "Protection Bypass for Automation" in Vercel and pass the bypass token. Then run `BASE=<preview URL> SKIP_SHOTS=1 node scripts/design-verify.mjs`. The local production build passed every check.
 - **Production not updated.** `PROMOTE_TO_PRODUCTION` was not set, so nothing was merged.
