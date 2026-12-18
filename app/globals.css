@@ -2,19 +2,46 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Design tokens. Every color on the site comes from here (tailwind.config.ts
+ * maps its color names to these). Contrast checks are in REDESIGN_NOTES.md.
+ */
+:root {
+  --paper: #FAF6EE;        /* page background */
+  --paper-deep: #F1EADB;   /* footer */
+  --ink: #1B2829;          /* text */
+  --ink-muted: #4A5758;    /* small print, hints */
+  --action: #0B5351;       /* buttons and links */
+  --action-hover: #073B3A;
+  --action-soft: #E2EDE8;  /* "Do this next" slips, chosen answers */
+  --alert-bg: #FBE9DC;     /* dated notices */
+  --alert-edge: #A8400D;   /* dates and deadlines only */
+  --rule: #D5CBB8;         /* thin dividers */
+  /*
+   * Focus ring. No single color can reach 3:1 against both the light paper
+   * and the dark teal button, so the ring is ink and always sits 2px outside
+   * the element, on the page color, never touching the teal.
+   */
+  --focus: #1B2829;
+}
+
 @layer base {
-  html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+  html { color-scheme: light; -webkit-text-size-adjust: 100%; hanging-punctuation: first; }
   body { @apply bg-paper font-sans text-lg leading-relaxed text-ink; }
   h1, h2, h3 { @apply font-serif font-semibold leading-tight text-ink; text-wrap: balance; }
-  p, li { max-width: 68ch; }
+  p, li { max-width: 68ch; text-wrap: pretty; }
   *, *::before, *::after { @apply border-line; }
   summary { cursor: pointer; }
+  /* One focus ring for everything, so nothing falls back to the browser's. */
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 }
 
 @layer components {
-  .focus-ring { @apply rounded focus:outline-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-teal; }
-  .link { @apply focus-ring font-medium text-teal underline decoration-1 underline-offset-4 hover:decoration-2; }
-  .nav-link { @apply focus-ring flex min-h-11 items-center whitespace-nowrap px-2.5 text-base font-medium hover:underline underline-offset-4 aria-[current=page]:text-teal aria-[current=page]:underline; }
+  .focus-ring { @apply rounded focus:outline-none focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-focus; }
+  .link { @apply focus-ring font-medium text-teal underline hover:decoration-2; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  .link:hover { text-decoration-thickness: 2px; }
+  .nav-link { @apply focus-ring flex min-h-11 items-center whitespace-nowrap px-2.5 text-base font-medium decoration-teal underline-offset-[0.35em] hover:underline aria-[current=page]:text-teal aria-[current=page]:underline; }
+  .nav-link[aria-current="page"], .nav-link:hover { text-decoration-thickness: 2px; }
   .btn { @apply focus-ring inline-flex min-h-12 items-center justify-center rounded px-5 py-2.5 text-center text-lg font-semibold leading-snug; }
   .btn-primary { @apply btn bg-teal text-white hover:bg-teal-dark disabled:bg-muted; }
   .btn-quiet { @apply btn border border-teal bg-white text-teal hover:bg-teal-soft; }
@@ -27,10 +54,33 @@
   .notice { @apply border-l-4 border-poppy bg-poppy-soft px-4 py-3; }
   .due { @apply inline-block rounded-sm bg-poppy px-2.5 py-1 text-base font-semibold leading-snug text-white; }
   .field { @apply focus-ring min-h-14 w-full rounded border-2 border-muted bg-white px-4 text-xl; }
-  .choice { @apply flex min-h-14 cursor-pointer items-center gap-4 rounded border-2 border-line bg-white px-4 py-3 text-lg hover:border-teal has-[:checked]:border-teal has-[:checked]:bg-teal-soft has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-teal; }
+  /* A native select with a drawn chevron, so it looks the same on every phone. */
+  select.field {
+    appearance: none;
+    padding-right: 3rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%231B2829' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1.1rem;
+  }
+  .choice { @apply flex min-h-14 cursor-pointer items-center gap-4 rounded border-2 border-line bg-white px-4 py-3 text-lg hover:border-teal has-[:checked]:border-teal has-[:checked]:bg-teal-soft has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus; }
   .choice input { @apply h-6 w-6 shrink-0 accent-teal outline-none; }
   table.plain { @apply w-full border-collapse text-left text-lg; }
   table.plain th, table.plain td { @apply border-b border-line py-3 pr-4 align-top; }
+  /* Dollar amounts and dates: numerals the same width, so columns line up. */
+  .num { font-variant-numeric: tabular-nums lining-nums; }
+  /* The one section divider. */
+  .divider { @apply border-t border-line; }
+  /* A small "goes to another site" arrow after outside links. */
+  .out-icon { display: inline-block; width: 0.7em; height: 0.7em; margin-left: 0.2em; vertical-align: 0.05em; }
+  /* "Start from where you are" cards: the chevron after each title. */
+  .chev { display: inline-block; width: 0.8em; height: 0.8em; margin-left: 0.3em; vertical-align: -0.05em; transition: transform 120ms ease-out; }
+  .card:hover .chev, .card:focus-within .chev { transform: translateX(2px); }
+  .card:has(a:focus-visible) { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 4px; }
+  .card a:focus-visible { outline: none; }
+  /* Photos, toned as one set: a little warmer and a little less saturated. */
+  .photo-tone img { filter: saturate(0.87) sepia(0.06); }
+  .photo-tone::after { content: ""; position: absolute; inset: 0; background: var(--paper); opacity: 0.06; pointer-events: none; }
 }
 
 /* While a saved plan loads. See components/HoldForPlan.tsx. */
@@ -39,10 +89,24 @@ html[data-plan] #main { visibility: hidden; min-height: 150vh; }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .card:hover .chev, .card:focus-within .chev { transform: none; }
+}
 
 @media print {
   @page { size: letter portrait; margin: 0.6in; }
   html, body { background: #fff !important; color: #000 !important; }
   .screen-only { display: none !important; }
   a { color: #000 !important; text-decoration: none !important; }
+  /* Black ink on white for regular pages. The print sheets set their own look. */
+  #main *:not(svg):not(path) { color: #000 !important; }
+  #main .notice, #main .slip, #main .sheet, #main .bg-sand, #main .bg-teal-soft { background: #fff !important; }
+  .print-hide { display: none !important; }
+  /* Print sheets carry their own small print and date, and must stay one page. */
+  body:has([data-print-sheet]) footer { display: none !important; }
+  /* Show where outside links go, for people reading on paper. */
+  #main a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; word-break: break-all; }
+  [data-print-sheet] a[href^="http"]::after { content: none; }
+  .photo-tone img { filter: none; }
 }
