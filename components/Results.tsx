@@ -34,8 +34,8 @@ function Card({ r, n, county, size, lang }: { r: Result; n: number; county: Coun
         <h2 id={`r-${r.id}`} className="text-2xl"><span className="text-muted">{n}.</span> {c.name}</h2>
         <p className="mt-2">{c.gives}</p>
         {r.estimate ? (
-          <p className="mt-3 text-xl font-semibold text-teal">{t.estimate} {r.estimate.upTo ? t.upTo : t.about} {money(r.estimate.monthly)} {t.month}</p>
-        ) : c.valueLabel ? <p className="mt-3 text-lg font-semibold text-teal">{c.valueLabel}</p> : null}
+          <p className="num mt-3 text-xl font-semibold text-teal">{t.estimate} {r.estimate.upTo ? t.upTo : t.about} {money(r.estimate.monthly)} {t.month}</p>
+        ) : c.valueLabel ? <p className="num mt-3 text-lg font-semibold text-teal">{c.valueLabel}</p> : null}
         {r.reasons.length ? (
           <>
             <h3 className="mt-4 font-sans text-lg">{t.why}</h3>
@@ -95,7 +95,7 @@ export function Results({ answers, reopened, lang, site, smsEnabled, headingRef,
         ) : null}
         <div className="flex justify-end">{langButton}</div>
         {reopened ? <p className="mt-4 text-base text-muted">{t.reopened}</p> : null}
-        <h1 ref={headingRef} tabIndex={-1} className="mt-4 text-[2rem] leading-[1.15] outline-none sm:text-[2.75rem]">{headline(plan, lang)}</h1>
+        <h1 ref={headingRef} tabIndex={-1} className="num mt-4 text-[2rem] leading-[1.15] outline-none sm:text-[2.75rem]">{headline(plan, lang)}</h1>
         <p className="mt-3 text-xl">{t.count(plan.results.length)} {t.county(county.name)}.</p>
         {plan.total > 0 ? (
           <details className="mt-3">
