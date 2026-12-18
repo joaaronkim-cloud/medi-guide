@@ -202,8 +202,9 @@ export function Quiz({ site, smsEnabled }: { site?: PartnerSite; smsEnabled: boo
       {step === 0 ? <p className="mt-3">{t.intro}</p> : null}
 
       <form onSubmit={submit} noValidate className="mt-6 border-t border-line pt-6">
-        <p className="text-base font-medium text-muted">{t.progress(step + 1, STEPS.length)}</p>
-        <div aria-hidden className="mt-2 h-1.5 bg-line"><div className="h-full bg-teal" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} /></div>
+        <p className="num text-base font-medium text-muted">{t.progress(step + 1, STEPS.length)}</p>
+        {/* Track edged in muted ink and filled in teal, both well over 3:1 on the page. */}
+        <div aria-hidden className="mt-2 h-2.5 overflow-hidden rounded-sm border border-muted bg-white"><div className="h-full bg-teal" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} /></div>
         <h2 ref={heading} tabIndex={-1} className="mt-6 text-2xl outline-none sm:text-3xl">{q.h}</h2>
         <p id="hint" className="mt-2 text-muted">{q.hint}</p>
         <div key={step} role="group" aria-label={q.h} aria-describedby="hint" className="mt-5 grid gap-3">{groups[step]}</div>
