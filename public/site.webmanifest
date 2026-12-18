@@ -4,8 +4,8 @@
   "description": "A free California health benefits guide for Medi-Cal, Medicare, and more.",
   "start_url": "/",
   "display": "standalone",
-  "theme_color": "#5BA99A",
-  "background_color": "#ffffff",
+  "theme_color": "#0B5351",
+  "background_color": "#FAF6EE",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",

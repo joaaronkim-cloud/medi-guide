@@ -10,6 +10,8 @@
  * size and color instead. Type is sized so the headline stays legible at the
  * ~300px width an iMessage bubble gives the card.
  */
+import { LOGOMARK_PATH } from "@/components/Logomark";
+
 export function ShareCard({
   headline,
   subline,
@@ -30,17 +32,8 @@ export function ShareCard({
       }}
     >
       <div style={{ display: "flex", alignItems: "center" }}>
-        <svg width="104" height="104" viewBox="0 0 100 100">
-          <path
-            fill="#0B5351"
-            d="M 18,91 Q 10,91 10,83 L 10,29 A 20,20 0 0 1 30,9 L 34,9 L 50,50 L 66,9 L 70,9 A 20,20 0 0 1 90,29 L 90,83 Q 90,91 82,91 Z"
-          />
-          <rect x="39" y="56" width="22" height="8" rx="2" fill="white" />
-          <rect x="46" y="50" width="8" height="20" rx="2" fill="white" />
-          <path
-            fill="white"
-            d="M 44,73 C 52,78 22,84 20,91 L 65,91 C 66,85 68,79 56,73 Z"
-          />
+        <svg width="96" height="96" viewBox="0 0 32 32">
+          <path fill="#0B5351" d={LOGOMARK_PATH} />
         </svg>
         <div
           style={{
