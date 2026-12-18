@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Banners, type Notice } from "@/components/Banners";
 import { Photo } from "@/components/Photo";
 import { Out } from "@/components/ui";
+import { Chevron } from "@/components/Chevron";
 import { FACTS as F, formatDate, money } from "@/data/facts";
 import { PARTNERS } from "@/data/partners";
 import type { PhotoId } from "@/data/photos";
@@ -53,31 +54,38 @@ export default function HomePage() {
     <main id="main" className="mx-auto w-full max-w-5xl px-5 pb-20 sm:px-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteLd) }} />
 
-      <section className="pb-10 pt-10 sm:pt-16">
-        <h1 className="max-w-[24ch] text-[2.1rem] leading-[1.12] sm:text-[3.4rem]">
-          Many Californians are missing benefits worth hundreds of dollars a month.
-        </h1>
-        <p className="mt-5 text-xl sm:text-2xl">Find yours in about 3 minutes. Free and private, in English or Spanish.</p>
-        <p className="mt-7"><Link href="/find-my-benefits" className="btn-primary w-full !text-xl sm:w-auto sm:px-10">Check my benefits</Link></p>
-        <p className="mt-4"><Link href="/partners" className="link inline-flex min-h-11 items-center">Helping someone else? Start here</Link></p>
-      </section>
+      {/* Two columns from 1024px: the start button on the left, key dates on the right. Same order when read top to bottom. */}
+      <div className="pb-10 pt-10 sm:pt-16 lg:flex lg:items-start lg:gap-12">
+        <section className="lg:min-w-0 lg:flex-1">
+          <h1 className="max-w-[20ch] text-[2.1rem] leading-[1.12] sm:text-[3.4rem] lg:text-[3.1rem]">
+            Many Californians are missing benefits worth hundreds of dollars a month.
+          </h1>
+          <p className="mt-5 text-xl sm:text-2xl">Find yours in about 3 minutes. Free and private, in English or Spanish.</p>
+          <p className="mt-7"><Link href="/find-my-benefits" className="btn-primary print-hide w-full !text-xl sm:w-auto sm:px-10">Check my benefits</Link></p>
+          {/* The first sentence of the footer note, here where people decide whether to start. */}
+          <p className="mt-3 text-base text-muted">MediGuide.health is a free guide built by a student in California.</p>
+          <p className="mt-3"><Link href="/partners" className="link inline-flex min-h-11 items-center">Helping someone else? Start here</Link></p>
+        </section>
+        <div className="mt-10 lg:mt-3 lg:w-[24rem] lg:shrink-0 xl:w-[27rem] empty:hidden">
+          <Banners notices={NOTICES.filter((n) => now <= n.until)} />
+        </div>
+      </div>
 
-      <Banners notices={NOTICES.filter((n) => now <= n.until)} />
-
-      <section className="mt-16" aria-labelledby="where">
+      <section className="mt-10" aria-labelledby="where">
         <h2 id="where" className="text-[1.75rem] sm:text-4xl">Start from where you are</h2>
-        <ul className="mt-6 grid gap-x-7 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Phones: a short list with small square photos. Wider: a grid of cards. Each card is one link. */}
+        <ul className="mt-5 divide-y divide-line border-y border-line sm:mt-6 sm:grid sm:grid-cols-2 sm:gap-x-7 sm:gap-y-10 sm:divide-y-0 sm:border-0 lg:grid-cols-3">
           {SITUATIONS.map((s) => (
-            <li key={s.href} className="relative">
-              <Photo id={s.photo} className="mb-3 aspect-[3/2]" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 310px" />
-              <h3 className="text-xl"><Link href={s.href} className="focus-ring after:absolute after:inset-0 hover:underline">{s.title}</Link></h3>
-              <p className="mt-1">{s.text}</p>
+            <li key={s.href} className="card group relative grid grid-cols-[6rem_1fr] gap-x-4 py-4 sm:block sm:py-0">
+              <Photo id={s.photo} className="row-span-2 h-24 w-24 sm:mb-3 sm:aspect-[3/2] sm:h-auto sm:w-full" sizes="(max-width: 640px) 96px, (max-width: 1024px) 50vw, 310px" />
+              <h3 className="self-end text-xl"><Link href={s.href} className="after:absolute after:inset-0 group-hover:underline group-hover:decoration-1 group-hover:underline-offset-[0.18em] group-focus-within:underline">{s.title}<Chevron /></Link></h3>
+              <p className="mt-1 self-start">{s.text}</p>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="mt-16 border-y border-line py-10 sm:flex sm:gap-10" aria-labelledby="why">
+      <section className="mt-20 border-y border-line py-12 sm:flex sm:gap-10" aria-labelledby="why">
         {hasPortrait ? <Image src="/images/aaron.jpg" alt="Aaron Kim" width={220} height={260} className="mb-5 w-40 rounded object-cover sm:w-52" /> : null}
         <div>
           <h2 id="why" className="text-[1.75rem] sm:text-4xl">Why I built this</h2>
@@ -90,20 +98,21 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mt-16" aria-labelledby="miss">
+      <section className="mt-20" aria-labelledby="miss">
         <h2 id="miss" className="text-[1.75rem] sm:text-4xl">What people usually miss</h2>
-        <ul className="mt-5">
+        {/* Amounts sit in a fixed, right-aligned column of same-width numerals, so they line up. */}
+        <ul className="mt-5 border-t border-line" aria-describedby="miss-note">
           {MISSED.map((m) => (
-            <li key={m.name} className="max-w-none border-b border-line py-6 sm:grid sm:grid-cols-[17rem_1fr] sm:gap-8">
-              <p className="font-serif text-2xl font-semibold text-teal">{m.value}</p>
+            <li key={m.name} className="max-w-none border-b border-line py-6 sm:grid sm:grid-cols-[15rem_1fr] sm:gap-8">
+              <p className="num font-serif text-2xl font-semibold text-teal sm:text-right">{m.value}</p>
               <div>
                 <h3 className="font-sans text-xl"><Link href={m.href} className="link">{m.name}</Link></h3>
-                <p className="mt-1">{m.text} <span className="text-base"><Out href={m.source}>Source<span className="sr-only"> for {m.name}</span></Out></span></p>
+                <p className="mt-1">{m.text} <span className="text-base"><Out href={m.source} label={`Source for ${m.name}`}>Source<span className="sr-only"> for {m.name}</span></Out></span></p>
               </div>
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-base text-muted">These are the most each program pays, not what you will get. The check gives you an estimate for your household.</p>
+        <p id="miss-note" className="mt-2 text-base text-muted sm:pl-[17rem]">These are the most each program pays, not what you will get. The check gives you an estimate for your household.</p>
         <p className="mt-6"><Link href="/hidden-benefits" className="btn-quiet">See all of them</Link></p>
       </section>
 
